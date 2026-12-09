@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sealix v0.2.7 — Correção de vulnerabilidades Linux</title>
+<title>Sealix v0.2.8 — Correção de vulnerabilidades Linux</title>
 <!--
   Sealix — selar a brecha e corrigir (seal + fix)
   Ferramenta open source para corrigir vulnerabilidades em Ubuntu a partir do
@@ -22,7 +22,7 @@
   Projeto independente. NÃO é afiliado à Microsoft, à Canonical nem a qualquer
   empresa com nome parecido.
 
-  ESTE ARQUIVO (v0.2.7) É O SIMULADOR: roda inteiro no navegador. Os dados de
+  ESTE ARQUIVO (v0.2.8) É O SIMULADOR: roda inteiro no navegador. Os dados de
   exemplo são fictícios (CVE-2099-*, IPs de documentação 192.0.2.x,
   198.51.100.x, 203.0.113.x). A execução em máquinas reais é feita pelo
   "Kit de implantação" (playbook Ansible), ver menu Ajuda.
@@ -107,6 +107,13 @@ label{font-weight:600;font-size:.9rem;color:var(--muted);display:block;margin:.6
 .perfil-card small{color:var(--soft);font-size:.75rem}
 .perfil-card.sel{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
 .credit-app{font-size:.72rem;color:var(--soft);padding:6px 12px 10px;text-align:center}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--sf)}
+.lang button{border:0;background:transparent;color:var(--soft);padding:4px 11px;font:700 .72rem/1 inherit;font-family:inherit;cursor:pointer}
+.lang button.on{background:var(--accent);color:var(--on-accent)}
+.lang button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.lang-login{position:absolute;top:14px;right:16px;z-index:5}
+.lang-side{margin:8px 12px 0;display:flex}
+.lang-side .lang{margin:0 auto}
 .credit{font-size:.82rem;color:var(--soft);margin-top:auto;padding-top:14px;border-top:1px dashed var(--line)}
 
 /* ---------- LOGIN v0.2 (colmeia) ---------- */
@@ -393,6 +400,7 @@ html.escuro .tag{color:color-mix(in srgb,var(--accent) 55%,#fff)}
 <!-- ======================= LOGIN ======================= -->
 <section id="login">
   <canvas id="hexbg" aria-hidden="true"></canvas>
+  <div class="lang-login" data-i18n="no"><div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-l="pt" aria-label="Português">PT</button><button type="button" data-l="en" aria-label="English">EN</button></div></div>
   <div class="lg-wrap">
     <div class="lg-hero">
       <div class="lg-badge">OPEN SOURCE · EXCLUSIVO LINUX · DEFENDER × CANONICAL</div>
@@ -428,7 +436,7 @@ html.escuro .tag{color:color-mix(in srgb,var(--accent) 55%,#fff)}
       <label>Credencial de acesso</label>
       <div class="creds" id="lgPerfis"></div>
       <button class="btn pri" style="margin-top:14px" type="submit" id="lgBtn">Entrar e selar o parque</button>
-      <div class="credit">Desenvolvido por <b>William Santos (KaLeK)</b> — Analista de Infraestrutura<br>Versão <b>0.2.7</b> · Open source · Modo simulador · Exclusivo para Linux (Ubuntu)</div>
+      <div class="credit">Desenvolvido por <b>William Santos (KaLeK)</b> — Analista de Infraestrutura<br>Versão <b>0.2.8</b> · Open source · Modo simulador · Exclusivo para Linux (Ubuntu)</div>
     </form>
   </div>
 </section>
@@ -438,10 +446,11 @@ html.escuro .tag{color:color-mix(in srgb,var(--accent) 55%,#fff)}
   <aside>
     <div class="side-brand">
       <svg width="34" height="34" viewBox="0 0 220 220"><polygon points="110,20 190,65 190,155 110,200 30,155 30,65" fill="#fff" stroke="var(--accent)" stroke-width="14"/><rect x="82" y="104" width="56" height="46" rx="9" fill="var(--accent)"/><path d="M92 104 v-14 a18 18 0 0 1 36 0 v14" fill="none" stroke="var(--accent)" stroke-width="10"/></svg>
-      <div><b>Sealix</b><small id="sbVer">v0.2.7 · simulador</small></div>
+      <div><b>Sealix</b><small id="sbVer">v0.2.8 · simulador</small></div>
     </div>
     <nav id="nav"></nav>
     <div class="me" id="me"></div>
+    <div class="lang-side" data-i18n="no"><div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-l="pt" aria-label="Português">PT</button><button type="button" data-l="en" aria-label="English">EN</button></div></div>
     <div class="credit-app" id="creditApp">Sealix · Desenvolvido por <b>William Santos (KaLeK)</b></div>
   </aside>
   <main id="main"></main>
@@ -455,11 +464,972 @@ html.escuro .tag{color:color-mix(in srgb,var(--accent) 55%,#fff)}
 <input type="file" id="fileSh" accept=".sh,text/x-sh,text/plain" class="hidden">
 
 <script>
+/* Dicionário PT → EN (editável). Chaves com {0},{1}... casam números. */
+const I18N_EN={
+"{0} anotação(ões)": "{0} note(s)",
+"{0} ok · {1} falha · {2} aguard.": "{0} ok · {1} failed · {2} pending",
+"{0} pacote(s) no plano": "{0} package(s) in the plan",
+"{0} pacote(s):": "{0} package(s):",
+"{0} pacote(s): {1}": "{0} package(s): {1}",
+"{0} IP(s) repetido(s) descartado(s).": "{0} duplicate IP(s) discarded.",
+"{0} alvo(s).": "{0} target(s).",
+"{0} de {1}": "{0} of {1}",
+"{0} evento(s).": "{0} event(s).",
+"{0}. Defender": "{0}. Defender",
+"{0}. Escolha o anel": "{0}. Choose the ring",
+"{0} IP(s) já estão em outro anel (ex.: {1} em Piloto) e ficaram fora deste.": "{0} IP(s) are already in another ring (e.g. {1} in Pilot) and were left out of this one.",
+"{0} alvo(s) importados para Piloto.": "{0} target(s) imported into Pilot.",
+"{0}<br><small class=\"soft\">Rede {1}</small>": "{0}<br><small class=\"soft\">Network {1}</small>",
+"{0} máquina(s) · {1} departamento(s)/rede(s) · {2} pacote(s) em trânsito": "{0} machine(s) · {1} department(s)/network(s) · {2} package(s) in transit",
+"{0} alvo(s) importados para Lote {1}. Execução em modo massivo.": "{0} target(s) imported into Batch {1}. Running in bulk mode.",
+"{0} · concluído": "{0} · done",
+"{0} · requer: aplicar e reverter correções": "{0} · requires: apply and roll back fixes",
+"{0}<br><span class=\"pc\">próximo ciclo</span>": "{0}<br><span class=\"pc\">next cycle</span>",
+"{0} ok · {1} falha · {2} pulado": "{0} ok · {1} failed · {2} skipped",
+"{0} CVE(s) importadas. Colunas reconhecidas: id, sev, cvss, sw, exp, pub.": "{0} CVE(s) imported. Recognized columns: id, sev, cvss, sw, exp, pub.",
+"{0} CVE(s): Corrigível {1}, Ubuntu Pro (+esm) {2}, Sem correção {3}, Protegido {4}, Digite o pacote {5}, Não afetado {6}": "{0} CVE(s): Fixable {1}, Ubuntu Pro (+esm) {2}, No fix {3}, Protected {4}, Enter the package {5}, Not affected {6}",
+"{0} funções, na ordem do menu: radar (visão por IP ou departamento, busca e CSV), importação do Defender, cruzamento, plano, anéis e alvos, simulação e aplicação, reversão, scripts, histórico, relatório, calendário, auditoria, usuários, configurações e perfil. Use as setas do teclado, Enter para avançar e Esc para sair.": "{0} features, in menu order: radar (view by IP or department, search and CSV), Defender import, cross-check, plan, rings and targets, simulate and apply, rollback, scripts, history, report, calendar, audit, users, settings and profile. Use the arrow keys, Enter to advance and Esc to exit.",
+"{0}<br><small>aplicado</small>": "{0}<br><small>applied</small>",
+"{0} alvo(s) importados para Laboratório.": "{0} target(s) imported into Lab.",
+"{0}. Pacotes": "{0}. Packages",
+"{0} linha(s) com IP inválido ignoradas (ex.: {1}, {2}, (vazio)).": "{0} row(s) with an invalid IP ignored (e.g. {1}, {2}, (empty)).",
+"{0}. Confirme e execute": "{0}. Confirm and run",
+"{0} alvo(s) importados para Avulsa (planilha).": "{0} target(s) imported into Ad hoc (spreadsheet).",
+"{0} h": "{0} h",
+"{0} anéis": "{0} rings",
+"{0}-{1} <span class=\"pill st-pendente\">reinício</span>": "{0}-{1} <span class=\"pill st-pendente\">reboot</span>",
+"{0} alvo(s) importados para Avulsa (planilha). Execução em modo massivo.": "{0} target(s) imported into Ad hoc (spreadsheet). Running in bulk mode.",
+"{0}<br><span class=\"nt\" title=\"{1} anotação(ões)\">📌 {2}</span>": "{0}<br><span class=\"nt\" title=\"{1} note(s)\">📌 {2}</span>",
+"<b class=\"r-falha\">{0}</b>falha": "<b class=\"r-falha\">{0}</b>failed",
+"<b class=\"r-ok\">{0}</b>ok": "<b class=\"r-ok\">{0}</b>ok",
+"<b class=\"r-pend\">{0}</b>aguardando": "<b class=\"r-pend\">{0}</b>pending",
+"<b class=\"r-pulado\">{0}</b>pulado": "<b class=\"r-pulado\">{0}</b>skipped",
+"<b>{0}</b> · CSV do Defender recebido · {1} CVE(s) · ciclo {2}": "<b>{0}</b> · Defender CSV received · {1} CVE(s) · cycle {2}",
+"<b>{0}</b> · Consulta Canonical (ubuntu.com/security, {1}) · {2} · cruzando dados": "<b>{0}</b> · Canonical lookup (ubuntu.com/security, {1}) · {2} · cross-checking",
+"<b>{0}</b> · Playbook gerado no servidor · pacotes: openssl, {1}, curl, sudo, linux-image-generic, libc{2}, openssh-server, python{3}, libxml{4}, git, vim": "<b>{0}</b> · Playbook generated on the server · packages: openssl, {1}, curl, sudo, linux-image-generic, libc{2}, openssh-server, python{3}, libxml{4}, git, vim",
+"<b>Alvo desta execução:</b> {0} máquina(s): {1} … e mais {2}": "<b>Target of this run:</b> {0} machine(s): {1} … and {2} more",
+"<b>Alvo desta execução:</b> {0} máquina(s): {1}": "<b>Target of this run:</b> {0} machine(s): {1}",
+"<b>Anéis e alvos:</b> só aceita a planilha-modelo {0} (botão Baixar modelo). IP inválido é ignorado e repetido é descartado. O CSV do Defender é recusado aqui.": "<b>Rings and targets:</b> only accepts the template spreadsheet {0} (Download template button). Invalid IPs are ignored and duplicates are discarded. The Defender CSV is rejected here.",
+"<b>Cadeia íntegra.</b> {0} evento(s) conferido(s) por SHA-{1}. Nenhum evento foi alterado ou removido.": "<b>Chain intact.</b> {0} event(s) verified by SHA-{1}. No event was altered or removed.",
+"<b>Exclusivo Linux.</b> No servidor, os playbooks gerados automaticamente ficam em {0} e os inventários em {1}. Veja a estrutura completa em Documentação.": "<b>Linux only.</b> On the server, automatically generated playbooks are kept in {0} and inventories in {1}. See the full structure in Documentation.",
+"<b>Exclusivo para Linux (Ubuntu).</b> O Sealix aplica correções de vulnerabilidades no nível do sistema operacional a partir da planilha de CVEs exportada do portal do Microsoft Defender. Não atualiza Windows, macOS nem aplicações de terceiros fora do apt.": "<b>Linux (Ubuntu) only.</b> Sealix applies operating-system-level vulnerability fixes from the CVE spreadsheet exported from the Microsoft Defender portal. It does not update Windows, macOS or third-party applications outside apt.",
+"<b>Importar CSV:</b> só aceita a exportação de vulnerabilidades do portal do Defender (.csv com as colunas {0}/CVE, {1} e {2}). Qualquer outro arquivo é recusado com o motivo.": "<b>Import CSV:</b> only accepts the vulnerability export from the Defender portal (.csv with the columns {0}/CVE, {1} and {2}). Any other file is rejected with the reason.",
+"<b>Máquinas com onboard no Defender for Endpoint</b> e reportando no portal (leva algumas horas após o onboard).": "<b>Machines onboarded to Defender for Endpoint</b> and reporting to the portal (takes a few hours after onboarding).",
+"<b>Pacotes:</b> {0}": "<b>Packages:</b> {0}",
+"<b>Playbook gerado automaticamente e salvo no servidor:</b> {0} · SHA-{1} {2} · {3}, {4}. Se você mudar a seleção, o Sealix gera e salva um novo sozinho.": "<b>Playbook generated automatically and saved on the server:</b> {0} · SHA-{1} {2} · {3}, {4}. If you change the selection, Sealix generates and saves a new one on its own.",
+"<b>Script:</b> ajusta-ntp.sh v{0} {1}": "<b>Script:</b> ajusta-ntp.sh v{0} {1}",
+"<b>Script:</b> corrige-logrotate.sh v{0} {1}": "<b>Script:</b> corrige-logrotate.sh v{0} {1}",
+"<b>Script:</b> sealix-modelo-correcao-v{0}.sh v{1} {2}": "<b>Script:</b> sealix-modelo-correcao-v{0}.sh v{1} {2}",
+"<b>Sealix</b> — desenvolvido por <b>William Santos (KaLeK)</b>. Copyright © {0}. Licença <b>MIT com cláusula de atribuição</b>.": "<b>Sealix</b> — developed by <b>William Santos (KaLeK)</b>. Copyright © {0}. License: <b>MIT with attribution clause</b>.",
+"<i class=\"mold-circulo\"></i>Círculo": "<i class=\"mold-circulo\"></i>Circle",
+"<i class=\"mold-hex\"></i>Hexágono": "<i class=\"mold-hex\"></i>Hexagon",
+"<i class=\"mold-quadrado\"></i>Quadrado": "<i class=\"mold-quadrado\"></i>Square",
+"<i style=\"background:var(--crit)\"></i>falha": "<i style=\"background:var(--crit)\"></i>failed",
+"<i style=\"background:var(--med)\"></i>aguardando": "<i style=\"background:var(--med)\"></i>pending",
+"<i style=\"background:var(--ok)\"></i>ok": "<i style=\"background:var(--ok)\"></i>ok",
+"<i style=\"background:var(--soft)\"></i>pulado": "<i style=\"background:var(--soft)\"></i>skipped",
+"A base de resolução CVE → pacote embutida é <b>fictícia</b> (CVE-{0}-*). A consulta online à Canonical é experimental e o navegador pode bloqueá-la (CORS); no servidor esse limite não existe.": "The built-in CVE → package resolution base is <b>fictional</b> (CVE-{0}-*). The online Canonical lookup is experimental and the browser may block it (CORS); on the server this limit does not exist.",
+"A coluna \"Saíram\" é a contraprova: CVEs que estavam no CSV anterior e não aparecem mais depois da correção.": "The \"Gone\" column is the counter-proof: CVEs that were in the previous CSV and no longer appear after the fix.",
+"A gravação do playbook em {0} é simulada nesta versão; o conteúdo pode ser baixado e copiado para o servidor.": "Writing the playbook to {0} is simulated in this version; the content can be downloaded and copied to the server.",
+"A seleção mudou. O Sealix gera e salva o novo playbook em {0} automaticamente…": "The selection changed. Sealix generates and saves the new playbook in {0} automatically…",
+"AGUARDANDO": "PENDING",
+"AVATARES": "AVATARS",
+"Abre sozinho uma vez. Desligado, só abre quando você pedir.": "Opens by itself once. When off, it only opens when you ask.",
+"Abrir o guia": "Open the guide",
+"Acesso": "Access",
+"Acesso ao Sealix": "Access to Sealix",
+"Acesso ao portal do Defender para exportar o CSV de vulnerabilidades.": "Access to the Defender portal to export the vulnerability CSV.",
+"Acesso negado à Auditoria": "Audit access denied",
+"Adicionar anotação": "Add note",
+"Adicionar usuário": "Add user",
+"Aguardando eventos…": "Waiting for events…",
+"Ainda sem percurso registrado.": "No route recorded yet.",
+"Ajuda": "Help",
+"Alien": "Alien",
+"Alta": "High",
+"Alterar configurações": "Change settings",
+"Alto contraste": "High contrast",
+"Alvo": "Target",
+"Alvo atual": "Current target",
+"Alvo livre definido pela planilha de IPs importada.": "Free target defined by the imported IP spreadsheet.",
+"Alvos cadastrados": "Registered targets",
+"Alvos com saída para os repositórios Ubuntu (ou espelho interno). Proxy/firewall bloqueando o apt aparece como falha de \"Atualizar índice\".": "Targets with outbound access to the Ubuntu repositories (or an internal mirror). A proxy/firewall blocking apt shows up as a failure at \"Update index\".",
+"Alvos de \"Avulsa (planilha)\" ({0})": "Targets of \"Ad hoc (spreadsheet)\" ({0})",
+"Alvos de \"Laboratório\" ({0})": "Targets of \"Lab\" ({0})",
+"Alvos de \"Lote {0}\" ({1})": "Targets of \"Batch {0}\" ({1})",
+"Alvos de \"Piloto\" ({0})": "Targets of \"Pilot\" ({0})",
+"Andamento": "Progress",
+"Andamento do lote": "Batch progress",
+"Anel": "Ring",
+"Anotação": "Note",
+"Anotação apagada.": "Note deleted.",
+"Anotação salva para {0}.": "Note saved for {0}.",
+"Anotações e lembretes do calendário": "Calendar notes and reminders",
+"Anote algo importante para um dia, pacote ou CVE (ex.: \"openssl: reiniciar serviço depois\", \"lote{0} só após {1}h\"). Lembretes aparecem no login até {2} dias antes.": "Write down something important for a day, package or CVE (e.g. \"openssl: restart service afterwards\", \"batch{0} only after {1}h\"). Reminders show up at login up to {2} days ahead.",
+"Anéis": "Rings",
+"Ao vivo (simulação contínua)": "Live (continuous simulation)",
+"Ao vivo (simulação)": "Live (simulation)",
+"Apagar": "Delete",
+"Aparece no login": "Shows at login",
+"Aplicar": "Apply",
+"Aplicar (só libera após simular o mesmo plano no mesmo anel; quem falhou na simulação fica de fora).": "Apply (only unlocks after simulating the same plan in the same ring; machines that failed the simulation are left out).",
+"Aplicar e reverter": "Apply and roll back",
+"Aplicar e reverter correções": "Apply and roll back fixes",
+"Aplicar por anel": "Apply by ring",
+"Aplicar script": "Apply script",
+"Aplicar · requer: aplicar e reverter correções": "Apply · requires: apply and roll back fixes",
+"Aplicação": "Application",
+"Aplicação a reverter": "Application to roll back",
+"Aplicação bloqueada até simular este plano neste anel.": "Apply is blocked until this plan is simulated in this ring.",
+"Aplicação concluída": "Application finished",
+"Aplicação finalizada: {0} ok, {1} falha(s), {2} pulado(s).": "Application finished: {0} ok, {1} failed, {2} skipped.",
+"Aplicação iniciada": "Application started",
+"Aplicações hoje": "Applications today",
+"Após {0} a {1} horas, reexportar e reimportar o CSV: contraprova.": "After {0} to {1} hours, re-export and re-import the CSV: counter-proof.",
+"Aqui entram os IPs das máquinas de cada grupo, em planilha nome,ip,departamento. Ordem segura: Laboratório, Piloto, Lotes.": "The IPs of each group's machines go here, in a spreadsheet name,ip,department. Safe order: Lab, Pilot, Batches.",
+"Areia": "Sand",
+"Arquivo": "File",
+"Arquivo recusado: envie a planilha em .csv (no Excel: Salvar como → CSV).": "File rejected: send the spreadsheet as .csv (in Excel: Save as → CSV).",
+"Arquivo recusado: isto é o CSV de vulnerabilidades do Defender. Importe em Importar CSV.": "File rejected: this is the Defender vulnerability CSV. Import it in Import CSV.",
+"Arquivo recusado: isto é uma planilha de IPs. Importe-a em Anéis e alvos. Aqui só entra o CSV de vulnerabilidades do Defender.": "File rejected: this is an IP spreadsheet. Import it in Rings and targets. Only the Defender vulnerability CSV goes here.",
+"Arquivo recusado: use a planilha-modelo com as colunas nome,ip (botão Baixar modelo).": "File rejected: use the template spreadsheet with the columns name,ip (Download template button).",
+"Arquivos aceitos (travas de importação)": "Accepted files (import locks)",
+"Arquivos para rodar de verdade no seu ambiente. Teste em laboratório primeiro.": "Files to run for real in your environment. Test in the lab first.",
+"Astronauta": "Astronaut",
+"Atendimento · {0}": "Support · {0}",
+"Ativo": "Active",
+"Até": "Until",
+"Auditoria · requer: ver a auditoria": "Audit · requires: view the audit log",
+"Auditoria: acesso somente para o Admin Global.": "Audit: access only for the Global Admin.",
+"Aumentar zoom": "Zoom in",
+"Avatar": "Avatar",
+"Aviso {0} minutos antes.": "Reminder {0} minutes before.",
+"Avulsa (planilha)": "Ad hoc (spreadsheet)",
+"Avulsa (planilha) ({0} alvos)": "Ad hoc (spreadsheet) ({0} targets)",
+"Avulsa (planilha) ({0})": "Ad hoc (spreadsheet) ({0})",
+"Azul": "Blue",
+"Ação": "Action",
+"Ação bloqueada por permissão": "Action blocked by permission",
+"Ação e detalhe": "Action and detail",
+"Baixa": "Low",
+"Baixa IP, departamento, resultado e horários de cada máquina": "Downloads the IP, department, result and times of each machine",
+"Baixa um CSV com IP, departamento, resultado e horários de cada máquina. Serve para anexar em chamado ou relatório.": "Downloads a CSV with the IP, department, result and times of each machine. Useful to attach to a ticket or report.",
+"Baixar CSV de exemplo": "Download sample CSV",
+"Baixar CSV pós-correção (exemplo)": "Download post-fix CSV (sample)",
+"Baixar exceções ({0}) em CSV": "Download exceptions ({0}) as CSV",
+"Baixar inventario.ini": "Download inventario.ini",
+"Baixar modelo .sh": "Download .sh template",
+"Baixar modelo de planilha": "Download spreadsheet template",
+"Baixar modelo de script": "Download script template",
+"Baixar planilha gerada": "Download generated spreadsheet",
+"Baixar playbook": "Download playbook",
+"Baixar playbook atual": "Download current playbook",
+"Bem-vindo ao Sealix": "Welcome to Sealix",
+"Bloqueado": "Blocked",
+"Buscar": "Search",
+"Buscar (ação, anel, pacote, IP, arquivo)": "Search (action, ring, package, IP, file)",
+"Buscar IP ou nome": "Search IP or name",
+"Buscar nome ou IP": "Search name or IP",
+"Buscar uma máquina": "Find a machine",
+"CORES": "COLORS",
+"CSV": "CSV",
+"CSV {0} para os anéis.": "CSV {0} for the rings.",
+"CSV com {0} máquina(s) baixado.": "CSV with {0} machine(s) downloaded.",
+"CSV do Defender importado": "Defender CSV imported",
+"CSV do Defender recusado": "Defender CSV rejected",
+"CSV pós-correção gerado: {0} CVE(s) corrigidas saíram. Importe para ver a contraprova.": "Post-fix CSV generated: {0} fixed CVE(s) are gone. Import it to see the counter-proof.",
+"CVE": "CVE",
+"{0} <span class=\"pill s-Crítica\" title=\"Exploit público\">exploit</span>": "{0} <span class=\"pill s-Crítica\" title=\"Public exploit\">exploit</span>",
+"CVEs": "CVEs",
+"CVEs cobertas": "CVEs covered",
+"CVEs corrigidas pelo plano": "CVEs fixed by the plan",
+"CVEs fictícias (CVE-{0}-*) sempre usam a base simulada.": "Fictional CVEs (CVE-{0}-*) always use the simulated base.",
+"CVEs no último CSV": "CVEs in the last CSV",
+"CVEs: {0}": "CVEs: {0}",
+"Cada CVE do Defender vira um pacote Ubuntu com versão corrigida, ou é marcada como Pro, sem correção ou protegida.": "Each Defender CVE becomes an Ubuntu package with a fixed version, or is marked as Pro, no fix or protected.",
+"Cada CVE é cruzada com o que a Canonical já corrigiu para a sua versão do Ubuntu.": "Each CVE is cross-checked against what Canonical has already fixed for your Ubuntu version.",
+"Cada hexágono é uma máquina Ubuntu. Vermelho e âmbar: vulnerabilidade aberta. Ao entrar, o Sealix sela o parque.": "Each hexagon is an Ubuntu machine. Red and amber: open vulnerability. On login, Sealix seals the fleet.",
+"Cadeia de hashes: qualquer alteração no registro é detectada. Visível só para o Admin Global (cadeado nas demais credenciais).": "Hash chain: any change to the record is detected. Visible only to the Global Admin (padlock on the other credentials).",
+"Calendário": "Calendar",
+"Calendário e lembretes": "Calendar and reminders",
+"Carbono": "Carbon",
+"Carregar exemplo fictício": "Load fictional sample",
+"Carregar exemplo fictício · requer: importar, revisar o plano e simular": "Load fictional sample · requires: import, review the plan and simulate",
+"Categoria": "Category",
+"Centralizar": "Center",
+"Chegada": "Arrival",
+"Ciano": "Cyan",
+"Ciclo em andamento": "Cycle in progress",
+"Ciclos de correção e anotações por dia, por exemplo algo importante sobre um pacote.": "Fix cycles and notes per day, for example something important about a package.",
+"Claro (padrão)": "Light (default)",
+"Coleta automática pela API do Defender (sem exportar CSV à mão).": "Automatic collection through the Defender API (no manual CSV export).",
+"Comercial · {0}": "Sales · {0}",
+"Começar do zero (apagar tudo)": "Start from scratch (erase everything)",
+"Começar do zero (apagar tudo) · requer: alterar configurações": "Start from scratch (erase everything) · requires: change settings",
+"Começar no nº": "Start at no.",
+"Como funciona": "How it works",
+"Como rodar (servidor Ansible)": "How to run (Ansible server)",
+"Concluir": "Finish",
+"Configura, revisa o plano, simula e aplica.": "Configures, reviews the plan, simulates and applies.",
+"Configura, revisa o plano, simula e aplica. · conectado desde {0}": "Configures, reviews the plan, simulates and applies. · connected since {0}",
+"Configurações salvas.": "Settings saved.",
+"Confirmação": "Confirmation",
+"Confirmação incorreta": "Incorrect confirmation",
+"Confirmação incorreta. Digite exatamente: avulsa": "Incorrect confirmation. Type exactly: avulsa",
+"Confirmação incorreta. Digite exatamente: lab": "Incorrect confirmation. Type exactly: lab",
+"Confirme": "Confirm",
+"Constantes": "Constants",
+"Constantes {0} (claro é o padrão; há claros e escuros), {1} e {2} no início do script. Empresas podem trocar nome e logo, mantendo o crédito de quem desenvolveu na tela de login.": "Constants {0} (light is the default; there are light and dark ones), {1} and {2} at the top of the script. Companies can swap the name and logo, keeping the credit to the developer on the login screen.",
+"Consultar a Canonical online (experimental)": "Query Canonical online (experimental)",
+"Contorno colorido = próximo ciclo · traço verde = dia com aplicação · 📌 = dia com anotação.": "Colored outline = next cycle · green underline = day with an application · 📌 = day with a note.",
+"Contraprova da última importação: <b>{0}</b> CVE(s) deixaram de aparecer e <b>{1}</b> são novas em relação ao CSV anterior.": "Counter-proof of the last import: <b>{0}</b> CVE(s) stopped appearing and <b>{1}</b> are new compared to the previous CSV.",
+"Contraprova: reimportar o CSV": "Counter-proof: re-import the CSV",
+"Cor de destaque": "Accent color",
+"Correções que não são pacote (ex.: ajuste de configuração). Nunca comando solto: só script importado, versionado e com rollback.": "Fixes that are not packages (e.g. configuration tweaks). Never a loose command: only an imported, versioned script with rollback.",
+"Corrigíveis": "Fixable",
+"Corrigível: {0}": "Fixable: {0}",
+"Credencial <b>Admin Global</b>: operação somente leitura. Botões de ação ficam desabilitados. Seu papel é gerenciar <a href=\"#usuarios\" onclick=\"ir('usuarios');return false\">usuários e permissões</a>.": "<b>Global Admin</b> credential: read-only operation. Action buttons are disabled. Its role is to manage <a href=\"#usuarios\" onclick=\"ir('usuarios');return false\">users and permissions</a>.",
+"Credencial <b>Auditor</b>: operação somente leitura. Botões de ação ficam desabilitados.": "<b>Auditor</b> credential: read-only operation. Action buttons are disabled.",
+"Credencial Operador": "Operator credential",
+"Credencial de acesso": "Access credential",
+"Criar e apagar anotações do calendário": "Create and delete calendar notes",
+"Cruzamento": "Cross-check",
+"Cruzamento Canonical": "Canonical cross-check",
+"Cruzamento com a Canonical": "Cross-check with Canonical",
+"Cruzamento concluído. Playbook gerado e salvo no servidor: /opt/sealix/playbooks/{0}-{1}/{2}-{3}.yml": "Cross-check finished. Playbook generated and saved on the server: /opt/sealix/playbooks/{0}-{1}/{2}-{3}.yml",
+"Cruzar agora": "Cross-check now",
+"Cruzar com a Canonical": "Cross-check with Canonical",
+"Cruzar com a Canonical; resolver os pendentes digitando o nome exato do pacote.": "Cross-check with Canonical; resolve pending ones by typing the exact package name.",
+"Customização": "Customization",
+"Dados apagados. Começando do zero.": "Data erased. Starting from scratch.",
+"Dados do navegador": "Browser data",
+"Dados ficam no armazenamento local deste navegador; limpar o navegador apaga tudo.": "Data stays in this browser's local storage; clearing the browser erases everything.",
+"Data": "Date",
+"Data e hora": "Date and time",
+"De": "From",
+"Departamento": "Department",
+"Deploy": "Deploy",
+"Desenvolvido por <b>William Santos (KaLeK)</b> — Analista de Infraestrutura<br>Versão <b>{0}</b> · Open source · Modo simulador · Exclusivo para Linux (Ubuntu)": "Developed by <b>William Santos (KaLeK)</b> — Infrastructure Analyst<br>Version <b>{0}</b> · Open source · Simulator mode · Ubuntu (Linux) only",
+"Desenvolvido por William Santos (KaLeK) · Sealix v{0} · Licença MIT com cláusula de atribuição (arquivo LICENSE).": "Developed by William Santos (KaLeK) · Sealix v{0} · MIT license with attribution clause (LICENSE file).",
+"Desfaz uma aplicação usando o rollback registrado. Fica preparado antes de qualquer alteração.": "Undoes an application using the recorded rollback. It is prepared before any change.",
+"Desfazer Pro": "Undo Pro",
+"Digite exatamente: lab": "Type exactly: lab",
+"Digite o nome EXATO do pacote": "Type the EXACT package name",
+"Digite o pacote": "Enter the package",
+"Digite o pacote: {0}": "Type the package: {0}",
+"Digite um IP ou nome e o mapa voa até ela, mostrando disparo, saída, chegada e resultado.": "Type an IP or name and the map flies to it, showing dispatch, departure, arrival and result.",
+"Digite: avulsa": "Type: avulsa",
+"Digite: lab": "Type: lab",
+"Digite: lote{0}": "Type: lote{0}",
+"Digite: piloto": "Type: piloto",
+"Diminuir zoom": "Zoom out",
+"Disparo": "Dispatch",
+"Dom": "Sun",
+"E-mail": "E-mail",
+"E-mail já cadastrado.": "E-mail already registered.",
+"Em Configurações, liste os pacotes que <b>não podem</b> ser atualizados pelo Sealix: por exemplo, o runtime Java/Node da sua aplicação, que tem homologação própria. Eles aparecem como \"Protegido\" e nunca entram no plano.": "In Settings, list the packages that <b>cannot</b> be updated by Sealix: for example, your application's Java/Node runtime, which has its own approval. They show up as \"Protected\" and never enter the plan.",
+"Encerrar por inatividade (minutos)": "Sign out after inactivity (minutes)",
+"Entra o CSV de vulnerabilidades. O arquivo nunca sai do seu navegador.": "The vulnerability CSV goes in. The file never leaves your browser.",
+"Entrar e selar o parque": "Sign in and seal the fleet",
+"Escolha as execuções que entram. Testes e falhas antigas ficam de fora se você desmarcar. Sem dados inventados: só o que foi executado.": "Choose which runs are included. Tests and old failures are left out if you uncheck them. No invented data: only what was executed.",
+"Escolha o alvo": "Choose the target",
+"Escolha sua credencial. No simulador o acesso é local; no servidor o perfil vem do cadastro de usuários.": "Choose your credential. In the simulator access is local; on the server the profile comes from the user registry.",
+"Escolha um anel para ver o que digitar": "Choose a ring to see what to type",
+"Escreva a anotação.": "Write the note.",
+"Esse script (mesmo SHA-{0}) já foi importado.": "This script (same SHA-{0}) was already imported.",
+"Estado": "Status",
+"Este CSV traz as <b>CVEs</b>. Os <b>IPs das máquinas</b> que vão receber a correção são importados por anel, em planilha {0} (departamento é opcional).": "This CSV carries the <b>CVEs</b>. The <b>machine IPs</b> that will receive the fix are imported per ring, in a spreadsheet {0} (department is optional).",
+"Este mês": "This month",
+"Eventos registrados": "Recorded events",
+"Ex.: William": "E.g.: William",
+"Execução": "Run",
+"Execuções": "Runs",
+"Execuções incluídas": "Included runs",
+"Exigem reinício": "Require a reboot",
+"Exportar CSV": "Export CSV",
+"Exportar CSV (filtro)": "Export CSV (filter)",
+"Exportar backup (.json)": "Export backup (.json)",
+"Exportar completo (.json)": "Export full (.json)",
+"FALHA": "FAILED",
+"Falha": "Failed",
+"Falhas / puladas na aplicação": "Failed / skipped in the application",
+"Ficam como residuais e são reavaliados no próximo ciclo.": "They stay as residual and are re-evaluated in the next cycle.",
+"Financeiro · {0}": "Finance · {0}",
+"Firewall": "Firewall",
+"Firewall/proxy (nome)": "Firewall/proxy (name)",
+"Fluxo de trabalho": "Workflow",
+"Fora do plano ({0})": "Out of the plan ({0})",
+"Gelo": "Ice",
+"Gerado": "Generated",
+"Gerado em": "Generated on",
+"Gerado em {0}. Simula por padrão; aplica com {1}.": "Generated on {0}. Simulates by default; applies with {1}.",
+"Gerado pelo Sealix v{0} (open source). Somente nível de sistema operacional.": "Generated by Sealix v{0} (open source). Operating-system level only.",
+"Gerar direto na Avulsa": "Generate straight into Ad hoc",
+"Gerar e imprimir (PDF)": "Generate and print (PDF)",
+"Gerar o relatório executivo.": "Generate the executive report.",
+"Gerar planilha de alvos de exemplo": "Generate a sample target spreadsheet",
+"Gerencia usuários e permissões. Operação só em leitura.": "Manages users and permissions. Read-only operation.",
+"Gerenciar usuários e permissões": "Manage users and permissions",
+"Gestor": "Manager",
+"Gravidade": "Severity",
+"Gravidade (último CSV)": "Severity (last CSV)",
+"Guia animado": "Animated guide",
+"Guia animado ao entrar": "Animated guide on login",
+"Guia desligado. Para ligar de novo: Ajuda → Guia animado.": "Guide turned off. To turn it back on: Help → Animated guide.",
+"Guia do Sealix": "Sealix guide",
+"Histórico": "History",
+"Histórico (últimos {0} meses)": "History (last {0} months)",
+"Há pacote de kernel no ciclo: reinício necessário na janela combinada.": "There is a kernel package in the cycle: a reboot is needed in the agreed window.",
+"IP": "IP",
+"IP do firewall/proxy": "Firewall/proxy IP",
+"IP do servidor": "Server IP",
+"IP:porta": "IP:port",
+"Idioma / Language": "Idioma / Language",
+"Importa, revisa o plano, simula e aplica.": "Imports, reviews the plan, simulates and applies.",
+"Importa, revisa o plano, simula e aplica. · conectado desde {0}": "Imports, reviews the plan, simulates and applies. · connected since {0}",
+"Importado": "Imported",
+"Importante": "Important",
+"Importar .sh": "Import .sh",
+"Importar CSV do Defender": "Import Defender CSV",
+"Importar IPs dos alvos": "Import target IPs",
+"Importar o CSV (Importar CSV).": "Import the CSV (Import CSV).",
+"Importar o CSV do Defender": "Import the Defender CSV",
+"Importar planilha": "Import spreadsheet",
+"Importar, revisar o plano e simular": "Import, review the plan and simulate",
+"Importar, revisar plano e simular": "Import, review plan and simulate",
+"Importação": "Import",
+"Importações anteriores": "Previous imports",
+"Incluir": "Include",
+"Informação": "Information",
+"Integridade ainda não verificada nesta visita. Clique em <b>Verificar integridade</b>.": "Integrity not verified yet in this visit. Click <b>Verify integrity</b>.",
+"Inventário Ansible": "Ansible inventory",
+"Jurídico · {0}": "Legal · {0}",
+"Kit de implantação": "Deployment kit",
+"Laboratório ({0} alvos)": "Lab ({0} targets)",
+"Laboratório ({0})": "Lab ({0})",
+"Lembrar no login": "Remind at login",
+"Licença e créditos": "License and credits",
+"Limite real: só dá para voltar se a versão anterior ainda existir no cache do apt (": "Real limit: you can only go back if the previous version is still in the apt cache (",
+"Limite real: só dá para voltar se a versão anterior ainda existir no cache do apt ({0}) ou no repositório. Por isso o Sealix simula a reversão antes.": "Real limit: you can only go back if the previous version is still in the apt cache ({0}) or in the repository. That is why Sealix simulates the rollback first.",
+"Limites desta versão ({0}) — sem rodeio": "Limits of this version ({0}) — no sugar-coating",
+"Limpar": "Clear",
+"Limpar filtros": "Clear filters",
+"Lobo": "Wolf",
+"Login": "Login",
+"Login e credenciais (Admin Global, Administrador, Operador, Auditor) são locais ao navegador; não há autenticação real ainda.": "Login and credentials (Global Admin, Administrator, Operator, Auditor) are local to the browser; there is no real authentication yet.",
+"Login negado": "Login denied",
+"Logins hoje": "Logins today",
+"Logout": "Logout",
+"Logística · {0}": "Logistics · {0}",
+"Lote {0}": "Batch {0}",
+"Lote {0} ({1} alvos)": "Batch {0} ({1} targets)",
+"Lote {0} ({1})": "Batch {0} ({1})",
+"MOLDURAS": "FRAMES",
+"Mago": "Wizard",
+"Maior gravidade": "Highest severity",
+"Marketing · {0}": "Marketing · {0}",
+"Matriz de permissões": "Permissions matrix",
+"Meia-noite": "Midnight",
+"Menu Sistema → <b>Auditoria</b>, visível <b>somente para o Admin Global</b>. Registra data e hora (com segundos), usuário, credencial e resultado de: login, logout, sessão encerrada por inatividade, login negado (usuário bloqueado), importações e recusas, cruzamento, pacote digitado à mão, mudanças no plano, playbook gerado, início e fim de cada simulação, aplicação, reversão e deploy (com anel, alvos, pacotes e playbook), confirmação incorreta, usuários, configurações, backup, \"Começar do zero\" e exportações.": "System menu → <b>Audit</b>, visible <b>only to the Global Admin</b>. Records date and time (with seconds), user, credential and result of: login, logout, session ended by inactivity, login denied (blocked user), imports and rejections, cross-check, hand-typed package, plan changes, playbook generated, start and end of each simulation, application, rollback and deploy (with ring, targets, packages and playbook), incorrect confirmation, users, settings, backup, \"Start from scratch\" and exports.",
+"Meu perfil": "My profile",
+"Modelo com backup, aplicar e rollback.": "Template with backup, apply and rollback.",
+"Modelo com grupo": "Template with group",
+"Modelo com grupo {0}.": "Template with group {0}.",
+"Modo": "Mode",
+"Moldura": "Frame",
+"Mostrando {0} de {1}. Refine a busca para ver outros.": "Showing {0} of {1}. Refine the search to see others.",
+"Mostrar o guia ao entrar": "Show the guide on login",
+"Motivo": "Reason",
+"Máquinas alvo (IPs)": "Target machines (IPs)",
+"Máquinas atualizadas (com sucesso)": "Machines updated (successfully)",
+"Máquinas de teste. Sempre o primeiro passo.": "Test machines. Always the first step.",
+"Média": "Medium",
+"Name": "Nome",
+"Negados / recusados hoje": "Denied / rejected today",
+"Nenhum CSV importado": "No CSV imported",
+"Nenhum IP válido na planilha.": "No valid IP in the spreadsheet.",
+"Nenhum script. Baixe o modelo, teste numa máquina de laboratório e importe aqui.": "No scripts. Download the template, test it on a lab machine and import it here.",
+"Nenhuma anotação neste mês.": "No notes this month.",
+"Nenhuma execução ainda.": "No runs yet.",
+"Nenhuma importação.": "No imports.",
+"Nenhuma máquina com esse IP ou nome no radar.": "No machine with that IP or name on the radar.",
+"Ninja": "Ninja",
+"No servidor Linux (instalação real)": "On the Linux server (real installation)",
+"No simulador a auditoria fica no navegador. No servidor (roadmap), cada evento também grava o IP de origem e vai para": "In the simulator the audit stays in the browser. On the server (roadmap), each event also records the source IP and goes to",
+"No simulador a auditoria fica no navegador. No servidor (roadmap), cada evento também grava o IP de origem e vai para {0}, só acréscimo.": "In the simulator the audit stays in the browser. On the server (roadmap), each event also records the source IP and goes to {0}, append-only.",
+"No simulador a credencial é escolhida no login. No servidor (roadmap), o perfil vem deste cadastro e o login é autenticado.": "In the simulator the credential is chosen at login. On the server (roadmap), the profile comes from this registry and the login is authenticated.",
+"No simulador o radar envia pacotes simulados o tempo todo. Quando você simula ou aplica em \"Simular e aplicar\", o radar mostra essa execução. No servidor real ele fica parado até a primeira aplicação e depois repete o percurso da última, com os horários registrados. O firewall só aparece se estiver cadastrado em Configurações. Na visão por IP, cada máquina mostra o IP ao dar zoom; a visão que você escolher vira o padrão ao abrir o radar.": "In the simulator the radar sends simulated packages all the time. When you simulate or apply in \"Simulate and apply\", the radar shows that run. On the real server it stays idle until the first application and then repeats the route of the last one, with the recorded times. The firewall only appears if it is registered in Settings. In the by-IP view, each machine shows its IP when you zoom in; the view you choose becomes the default when the radar opens.",
+"Nome": "Name",
+"Nome da sua empresa": "Your company name",
+"Nome de exibição": "Display name",
+"Nome de pacote inválido. Use o nome exato do Ubuntu (minúsculas, números, . + -).": "Invalid package name. Use the exact Ubuntu name (lowercase, numbers, . + -).",
+"Normal": "Normal",
+"Nos alvos, cada execução grava": "On the targets, each run records",
+"Nos alvos, cada execução grava {0} e {1}: é a base da reversão.": "On the targets, each run records {0} and {1}: it is the basis of the rollback.",
+"Novas": "New",
+"Novo": "New",
+"NÍVEL {0}": "LEVEL {0}",
+"Não": "No",
+"Não afetado: {0}": "Not affected: {0}",
+"Não mostrar o guia ao entrar": "Do not show the guide on login",
+"O Sealix (seal + fix: selar a brecha e corrigir) transforma o CSV de vulnerabilidades do <b>Microsoft Defender for Endpoint</b> em um plano de atualização de pacotes Ubuntu, cruzando cada CVE com os avisos de segurança da <b>Canonical</b>, e aplica por anéis com simulação obrigatória, evidência e reversão.": "Sealix (seal + fix: seal the breach and fix it) turns the vulnerability CSV from <b>Microsoft Defender for Endpoint</b> into an Ubuntu package update plan, cross-checking each CVE against <b>Canonical</b> security notices, and applies it by rings with mandatory simulation, evidence and rollback.",
+"O Sealix fica hospedado num servidor Linux com Ansible. Depois do cruzamento (e sempre que o plano muda), o <b>próprio Sealix gera o playbook e salva no servidor</b> com data, versão e SHA-{0}. Nada é manual. Simular e aplicar usam sempre o playbook aprovado, nunca comando solto.": "Sealix is hosted on a Linux server with Ansible. After the cross-check (and whenever the plan changes), <b>Sealix itself generates the playbook and saves it on the server</b> with date, version and SHA-{0}. Nothing is manual. Simulate and apply always use the approved playbook, never a loose command.",
+"O agente do Microsoft Defender for Endpoint, instalado em cada máquina Ubuntu, reporta as vulnerabilidades ao portal. Pré-requisito: onboard feito.": "The Microsoft Defender for Endpoint agent, installed on each Ubuntu machine, reports vulnerabilities to the portal. Prerequisite: onboarding done.",
+"O arquivo não começa com #! (shebang). Não parece um script.": "The file does not start with #! (shebang). It does not look like a script.",
+"O caminho real de uma correção, do alerta do Defender à contraprova. Clique em cada etapa.": "The real path of a fix, from the Defender alert to the counter-proof. Click each step.",
+"O padrão é o claro. A escolha fica salva no seu perfil e vale também na tela de login deste navegador.": "Light is the default. The choice is saved in your profile and also applies to this browser's login screen.",
+"O percurso repete a cada {0} s enquanto a máquina estiver selecionada.": "The route repeats every {0} s while the machine is selected.",
+"O plano está vazio. Importe e cruze um CSV antes.": "The plan is empty. Import and cross-check a CSV first.",
+"O playbook deste plano será gerado e salvo no servidor automaticamente ao simular.": "This plan's playbook will be generated and saved on the server automatically when you simulate.",
+"O playbook é um <b>modelo inicial</b>: precisa ser validado em laboratório antes de produção.": "The playbook is an <b>initial template</b>: it must be validated in the lab before production.",
+"O que o guia mostra": "What the guide shows",
+"O que o radar mostra": "What the radar shows",
+"O que é": "What it is",
+"O servidor Sealix no centro, o firewall/proxy, o Canonical e o Defender, e as máquinas por departamento. Os pacotes saem, chegam e voltam com o resultado.": "The Sealix server in the center, the firewall/proxy, Canonical and Defender, and the machines by department. Packages leave, arrive and return with the result.",
+"OK": "OK",
+"OPEN SOURCE · EXCLUSIVO LINUX · DEFENDER × CANONICAL": "OPEN SOURCE · LINUX ONLY · DEFENDER × CANONICAL",
+"Ok": "Ok",
+"Op": "Op",
+"Operação": "Operation",
+"Ordem segura: Laboratório → Piloto → Lotes. A Avulsa usa a planilha de IPs que você importar.": "Safe order: Lab → Pilot → Batches. Ad hoc uses the IP spreadsheet you import.",
+"Organização": "Organization",
+"Origem": "Source",
+"Os seis anéis padrão estão em": "The six default rings are in",
+"Os seis anéis padrão estão em {0}. Os alvos vêm de planilha {1}.": "The six default rings are in {0}. Targets come from a {1} spreadsheet.",
+"Pacote (nome exato)": "Package (exact name)",
+"Pacote .exe portable para demonstração.": "Portable .exe package for demonstration.",
+"Pacote Ubuntu": "Ubuntu package",
+"Pacote ferramenta-interna definido para {0}.": "Package ferramenta-interna set for {0}.",
+"Pacote incluído no plano": "Package included in the plan",
+"Pacote ou CVE (opcional)": "Package or CVE (optional)",
+"Pacote retirado do plano": "Package removed from the plan",
+"Pacotes a atualizar, agrupados, com o playbook gerado e o hash para conferência.": "Packages to update, grouped, with the generated playbook and the hash for checking.",
+"Pacotes aplicados": "Packages applied",
+"Pacotes atualizados": "Packages updated",
+"Pacotes no plano": "Packages in the plan",
+"Pacotes protegidos": "Protected packages",
+"Pacotes protegidos (sua aplicação)": "Protected packages (your application)",
+"Pacotes que serão atualizados (somente --only-upgrade: nada novo é instalado).": "Packages that will be updated (only --only-upgrade: nothing new is installed).",
+"Pacotes: {0}": "Packages: {0}",
+"Painel": "Dashboard",
+"Para execução real: um servidor Linux com Ansible, acesso SSH por chave aos alvos e usuário com sudo.": "For real execution: a Linux server with Ansible, SSH key access to the targets and a user with sudo.",
+"Para o que o apt não resolve: scripts versionados, com hash e rollback obrigatório.": "For what apt does not solve: versioned scripts, with hash and mandatory rollback.",
+"Para rever este guia, ou desligá-lo, é só voltar em Ajuda → Guia animado.": "To review this guide, or turn it off, just go back to Help → Animated guide.",
+"Para testar o simulador em volume. Gera nomes fictícios (": "To test the simulator at volume. Generates fictional names (",
+"Para testar o simulador em volume. Gera nomes fictícios ({0}…) e IPs da faixa privada {1}, no formato que o Sealix aceita.": "To test the simulator at volume. Generates fictional names ({0}…) and IPs from the private range {1}, in the format Sealix accepts.",
+"Pausar animação": "Pause animation",
+"Pendente": "Pending",
+"Pendentes de resolução": "Pending resolution",
+"Percurso simulado.": "Simulated route.",
+"Perfil de acesso: <b>Administrador</b> (escolhido no login). Tema, cor e avatar são salvos na hora.": "Access profile: <b>Administrator</b> (chosen at login). Theme, color and avatar are saved instantly.",
+"Perfil de acesso: <b>Auditor</b> (escolhido no login). Tema, cor e avatar são salvos na hora.": "Access profile: <b>Auditor</b> (chosen at login). Theme, color and avatar are saved instantly.",
+"Perfil de acesso: <b>Operador</b> (escolhido no login). Tema, cor e avatar são salvos na hora.": "Access profile: <b>Operator</b> (chosen at login). Theme, color and avatar are saved instantly.",
+"Personagem": "Character",
+"Período: {0} a {1} · Emitido em {2}, {3} por William": "Period: {0} to {1} · Issued on {2}, {3} by William",
+"Piloto": "Pilot",
+"Piloto ({0} alvos)": "Pilot ({0} targets)",
+"Piloto ({0})": "Pilot ({0})",
+"Pixel": "Pixel",
+"Planilha com {0} alvos: o limite é {1} por anel. Divida em lotes.": "Spreadsheet with {0} targets: the limit is {1} per ring. Split it into batches.",
+"Planilha de IPs recusada": "IP spreadsheet rejected",
+"Planilha de alvos": "Target spreadsheet",
+"Planilha vazia.": "Empty spreadsheet.",
+"Planilha: CSV com as colunas": "Spreadsheet: CSV with the columns",
+"Planilha: CSV com as colunas {0} (vírgula ou ponto e vírgula; aceita também {1}). Importar substitui os alvos do anel. Limite: {2} alvos por anel. IP inválido e IP repetido são descartados com aviso.": "Spreadsheet: CSV with the columns {0} (comma or semicolon; also accepts {1}). Importing replaces the ring's targets. Limit: {2} targets per ring. Invalid and duplicate IPs are discarded with a warning.",
+"Plano de correção": "Fix plan",
+"Plano e playbook": "Plan and playbook",
+"Playbook de correção": "Fix playbook",
+"Playbook em uso (gerado automaticamente):": "Playbook in use (generated automatically):",
+"Playbook em uso (gerado automaticamente): {0}": "Playbook in use (generated automatically): {0}",
+"Playbook gerado automaticamente para o plano atual:": "Playbook generated automatically for the current plan:",
+"Playbook gerado automaticamente para o plano atual: {0}. Simula por padrão.": "Playbook generated automatically for the current plan: {0}. Simulates by default.",
+"Playbook gerado e salvo no servidor": "Playbook generated and saved on the server",
+"Playbook gerado e salvo no servidor: /opt/sealix/playbooks/{0}-{1}/{2}-{3}.yml": "Playbook generated and saved on the server: /opt/sealix/playbooks/{0}-{1}/{2}-{3}.yml",
+"Playbook:": "Playbook:",
+"Playbooks gravados no servidor ({0})": "Playbooks saved on the server ({0})",
+"Polvo": "Octopus",
+"Por IP": "By IP",
+"Por departamento": "By department",
+"Porta SSH": "SSH port",
+"Porta do proxy": "Proxy port",
+"Portal Defender → Vulnerabilidades (do dispositivo ou da organização) → Exportar. O arquivo nunca sai do seu navegador.": "Defender portal → Vulnerabilities (device or organization) → Export. The file never leaves your browser.",
+"Poucas máquinas reais de baixo risco.": "A few real low-risk machines.",
+"Precisa de mais acesso? Peça ao Admin Global (menu Usuários e permissões).": "Need more access? Ask the Global Admin (Users and permissions menu).",
+"Preferências do sistema": "System preferences",
+"Primeira onda do parque.": "First wave of the fleet.",
+"Prioridade": "Priority",
+"Projeto independente e open source. Não é afiliado à Microsoft, à Canonical nem a empresas com nome parecido.": "Independent open-source project. Not affiliated with Microsoft, Canonical or companies with similar names.",
+"Pronto!": "Done!",
+"Protegido: {0}": "Protected: {0}",
+"Prova de chegada": "Proof of arrival",
+"Próximas": "Upcoming",
+"Próximo ciclo: <b>{0} (em {1} dia(s))</b> · <a href=\"#calendario\" onclick=\"ir('calendario');return false\">definir</a>": "Next cycle: <b>{0} (in {1} day(s))</b> · <a href=\"#calendario\" onclick=\"ir('calendario');return false\">set</a>",
+"Próximo ciclo: <b>Não definido</b> · <a href=\"#calendario\" onclick=\"ir('calendario');return false\">definir</a>": "Next cycle: <b>Not set</b> · <a href=\"#calendario\" onclick=\"ir('calendario');return false\">set</a>",
+"Pulado": "Skipped",
+"Pular guia": "Skip guide",
+"Qua": "Wed",
+"Qualquer empresa pode usar, alterar, trocar nome, cores e logo e redistribuir, inclusive em uso comercial. Condições: manter o aviso de copyright e o texto da licença, e manter o crédito <b>\"Desenvolvido por William Santos (KaLeK)\"</b> visível dentro do sistema. Você pode incluir os seus próprios créditos e o nome da sua empresa ao lado.": "Any company may use, modify, rename, recolor, re-brand and redistribute it, including commercially. Conditions: keep the copyright notice and the license text, and keep the credit <b>\"Developed by William Santos (KaLeK)\"</b> visible inside the system. You may add your own credits and company name next to it.",
+"Quantidade de máquinas": "Number of machines",
+"Quantidade entre {0} e {1}.": "Quantity between {0} and {1}.",
+"Quatro credenciais. O que a sua credencial não permite aparece com cadeado e uma explicação.": "Four credentials. What your credential does not allow appears with a padlock and an explanation.",
+"Quem acessa o Sealix e com qual credencial. Só o Admin Global altera.": "Who accesses Sealix and with which credential. Only the Global Admin can change it.",
+"Quem fez o quê e quando. Registro somente de acréscimo, encadeado por SHA-{0}. Visível apenas para o Admin Global.": "Who did what and when. Append-only record, chained by SHA-{0}. Visible only to the Global Admin.",
+"Qui": "Thu",
+"RH": "HR",
+"RH · {0}": "HR · {0}",
+"Radar da rede": "Network radar",
+"Radar da rede, guia animado e avatares": "Network radar, animated guide and avatars",
+"Radar: IP do firewall/proxy inválido (deixe vazio se não houver).": "Radar: invalid firewall/proxy IP (leave empty if there is none).",
+"Raio": "Lightning",
+"Recarregar dados de demonstração": "Reload demo data",
+"Rede {0} · {1}": "Network {0} · {1}",
+"Registros": "Records",
+"Regras: <b>Ubuntu Pro</b> só é marcado quando a versão corrigida tem {0} confirmado. <b>Protegido</b> é qualquer pacote da sua lista em Configurações (ex.: runtime da sua aplicação) e nunca entra no plano. Pacote digitado à mão vira \"Corrigível · manual\", e a simulação prova se o nome existe no alvo.": "Rules: <b>Ubuntu Pro</b> is only marked when the fixed version has confirmed {0}. <b>Protected</b> is any package on your list in Settings (e.g. your application's runtime) and never enters the plan. A hand-typed package becomes \"Fixable · manual\", and the simulation proves whether the name exists on the target.",
+"Reiniciar nginx depois do openssl no lote{0}": "Restart nginx after openssl in batch{0}",
+"Reinício": "Reboot",
+"Relatório de Atualizações de Segurança — Linux": "Security Updates Report — Linux",
+"Relatório executivo": "Executive report",
+"Relatórios": "Reports",
+"Release (codename)": "Release (codename)",
+"Release do Ubuntu, pacotes protegidos, servidor e firewall do radar, e os dados do navegador.": "Ubuntu release, protected packages, radar server and firewall, and browser data.",
+"Release: <b>noble</b> · Fonte: <b>base simulada</b>": "Release: <b>noble</b> · Source: <b>simulated base</b>",
+"Repetir: {0} · Laboratório · {1} ok/{2} falha": "Repeat: {0} · Lab · {1} ok/{2} failed",
+"Repetir: {0} · Lote {1} · {2} ok/{3} falha": "Repeat: {0} · Batch {1} · {2} ok/{3} failed",
+"Repetir: {0} · Piloto · {1} ok/{2} falha": "Repeat: {0} · Pilot · {1} ok/{2} failed",
+"Requisito: a máquina precisa ter <b>onboard no Microsoft Defender for Endpoint</b> e já estar reportando no portal. Sem isso não existe CSV, e sem CSV não há cruzamento.": "Requirement: the machine must be <b>onboarded to Microsoft Defender for Endpoint</b> and already reporting to the portal. Without that there is no CSV, and without a CSV there is no cross-check.",
+"Requisitos": "Requirements",
+"Requisitos, fluxo, customização e limites desta versão.": "Requirements, workflow, customization and limits of this version.",
+"Residuais (fora do plano)": "Residual (outside the plan)",
+"Resolução pela base oficial estruturada da Canonical (OSV/JSON) no servidor.": "Resolution through Canonical's official structured database (OSV/JSON) on the server.",
+"Restante do parque.": "Rest of the fleet.",
+"Restaurar backup": "Restore backup",
+"Resultado": "Result",
+"Resumo do parque: CVEs por severidade, execuções recentes e lembretes dos próximos {0} dias.": "Fleet summary: CVEs by severity, recent runs and reminders for the next {0} days.",
+"Reversão": "Rollback",
+"Reversões aplicadas (máquinas)": "Rollbacks applied (machines)",
+"Reverter": "Roll back",
+"Revisar o plano de correção": "Review the fix plan",
+"Revisar o plano; desmarcar o que não deve entrar (o playbook é gerado e salvo no servidor automaticamente).": "Review the plan; uncheck what should not go in (the playbook is generated and saved on the server automatically).",
+"Roadmap": "Roadmap",
+"Robô": "Robot",
+"Rosa": "Pink",
+"Rota": "Route",
+"Rápida (demo)": "Fast (demo)",
+"SIMULADO": "SIMULATED",
+"Sair": "Sign out",
+"Salvar configurações": "Save settings",
+"Salvar nome": "Save name",
+"Saída": "Departure",
+"Saíram vs. anterior": "Gone vs. previous",
+"Script .sh com as funções": ".sh script with the functions",
+"Script .sh com as funções {0} e {1}, aceitando {2} e {3}. Sem as duas funções, a aplicação fica bloqueada.": ".sh script with the functions {0} and {1}, accepting {2} and {3}. Without both functions, the application stays blocked.",
+"Script de correção": "Fix script",
+"Script importado. SHA-{0} calculado.": "Script imported. SHA-{0} calculated.",
+"Scripts de correção": "Fix scripts",
+"Scripts de correção (Deploy)": "Fix scripts (Deploy)",
+"Scripts de deploy aplicados (máquinas)": "Deploy scripts applied (machines)",
+"Sealix · Desenvolvido por <b>William Santos (KaLeK)</b>": "Sealix · Developed by <b>William Santos (KaLeK)</b>",
+"Seg": "Mon",
+"Segunda onda.": "Second wave.",
+"Selando o parque…": "Sealing the fleet…",
+"Selar a brecha. Corrigir de verdade.": "Seal the breach. Really fix it.",
+"Selecione a aplicação": "Select the application",
+"Sem acesso: a credencial Admin Global não permite alterar configurações. Quem pode: Administrador.": "No access: the Global Admin credential cannot change settings. Who can: Administrator.",
+"Sem acesso: a credencial Admin Global não permite aplicar e reverter correções. Quem pode: Administrador, Operador.": "No access: the Global Admin credential cannot apply and roll back fixes. Who can: Administrator, Operator.",
+"Sem acesso: a credencial Admin Global não permite importar, revisar o plano e simular. Quem pode: Administrador, Operador.": "No access: the Global Admin credential cannot import, review the plan and simulate. Who can: Administrator, Operator.",
+"Sem acesso: a credencial Admin Global não permite usar scripts de correção (Deploy). Quem pode: Administrador, Operador.": "No access: the Global Admin credential cannot use fix scripts (Deploy). Who can: Administrator, Operator.",
+"Sem acesso: a credencial Administrador não permite gerenciar usuários e permissões. Quem pode: Admin Global.": "No access: the Administrator credential cannot manage users and permissions. Who can: Global Admin.",
+"Sem acesso: a credencial Administrador não permite ver a auditoria. Quem pode: Admin Global.": "No access: the Administrator credential cannot view the audit log. Who can: Global Admin.",
+"Sem acesso: a credencial Auditor não permite alterar configurações. Quem pode: Administrador.": "No access: the Auditor credential cannot change settings. Who can: Administrator.",
+"Sem acesso: a credencial Auditor não permite aplicar e reverter correções. Quem pode: Administrador, Operador.": "No access: the Auditor credential cannot apply and roll back fixes. Who can: Administrator, Operator.",
+"Sem acesso: a credencial Auditor não permite criar e apagar anotações do calendário. Quem pode: Admin Global, Administrador, Operador.": "No access: the Auditor credential cannot create and delete calendar notes. Who can: Global Admin, Administrator, Operator.",
+"Sem acesso: a credencial Auditor não permite gerenciar usuários e permissões. Quem pode: Admin Global.": "No access: the Auditor credential cannot manage users and permissions. Who can: Global Admin.",
+"Sem acesso: a credencial Auditor não permite importar, revisar o plano e simular. Quem pode: Administrador, Operador.": "No access: the Auditor credential cannot import, review the plan and simulate. Who can: Administrator, Operator.",
+"Sem acesso: a credencial Auditor não permite usar scripts de correção (Deploy). Quem pode: Administrador, Operador.": "No access: the Auditor credential cannot use fix scripts (Deploy). Who can: Administrator, Operator.",
+"Sem acesso: a credencial Auditor não permite ver a auditoria. Quem pode: Admin Global.": "No access: the Auditor credential cannot view the audit log. Who can: Global Admin.",
+"Sem acesso: a credencial Operador não permite alterar configurações. Quem pode: Administrador.": "No access: the Operator credential cannot change settings. Who can: Administrator.",
+"Sem acesso: a credencial Operador não permite gerenciar usuários e permissões. Quem pode: Admin Global.": "No access: the Operator credential cannot manage users and permissions. Who can: Global Admin.",
+"Sem acesso: a credencial Operador não permite ver a auditoria. Quem pode: Admin Global.": "No access: the Operator credential cannot view the audit log. Who can: Global Admin.",
+"Sem correção": "No fix",
+"Sem correção: {0}": "No fix: {0}",
+"Sem dados de demonstração.": "No demo data.",
+"Sem pacote confirmado": "No confirmed package",
+"Sempre simule antes. A aplicação só libera depois de simular o mesmo plano no mesmo anel; alvos que falharem na simulação ficam fora da aplicação.": "Always simulate first. The application only unlocks after simulating the same plan in the same ring; targets that fail the simulation stay out of the application.",
+"Sempre simule antes. Só depois de simular sem falha o anel pode receber a aplicação. O radar acompanha.": "Always simulate first. Only after a failure-free simulation can the ring receive the application. The radar follows along.",
+"Separação de funções: quem dá permissão (Admin Global) não opera, e quem opera não se dá permissão.": "Separation of duties: whoever grants permission (Global Admin) does not operate, and whoever operates does not grant themselves permission.",
+"Servidor (API + autenticação) executando o Ansible de verdade a partir da interface.": "Server (API + authentication) running Ansible for real from the interface.",
+"Servidor (nome)": "Server (name)",
+"Servidor Sealix": "Sealix server",
+"Servidor Sealix e firewall/proxy desenhados no radar. Firewall em branco = o mapa não desenha firewall (nada inventado).": "Sealix server and firewall/proxy drawn on the radar. Blank firewall = the map draws no firewall (nothing invented).",
+"Servidor Sealix no centro, firewall/proxy e máquinas por departamento. Arraste para mover, use a roda do mouse ou os botões para zoom, clique numa máquina para ver o percurso.": "Sealix server in the center, firewall/proxy and machines by department. Drag to move, use the mouse wheel or the buttons to zoom, click a machine to see its route.",
+"Sessão": "Session",
+"Sessão ativa": "Active session",
+"Sessão encerrada por inatividade.": "Session ended due to inactivity.",
+"Seu nome": "Your name",
+"Seu perfil não altera configurações.": "Your profile cannot change settings.",
+"Seus acessos · Administrador (NÍVEL {0})": "Your access · Administrator (LEVEL {0})",
+"Seus acessos · Auditor (NÍVEL {0})": "Your access · Auditor (LEVEL {0})",
+"Seus acessos · Operador (NÍVEL {0})": "Your access · Operator (LEVEL {0})",
+"Severity": "Severity",
+"Sex": "Fri",
+"Sim": "Yes",
+"Simula a nova exportação do Defender depois das aplicações": "Simulates the new Defender export after the applications",
+"Simular (prova de integridade)": "Simulate (integrity proof)",
+"Simular no Laboratório, depois Piloto, depois Lotes.": "Simulate in the Lab, then Pilot, then Batches.",
+"Simular no laboratório": "Simulate in the lab",
+"Simular reversão": "Simulate rollback",
+"Simulação": "Simulation",
+"Simulação concluída": "Simulation finished",
+"Simulação finalizada: {0} ok, {1} falha(s), {2} pulado(s).": "Simulation finished: {0} ok, {1} failed, {2} skipped.",
+"Simulação iniciada": "Simulation started",
+"Situação": "Situation",
+"Software (Defender)": "Software (Defender)",
+"Solte o CSV aqui": "Drop the CSV here",
+"Somente Administrador altera.": "Only the Administrator can change it.",
+"Somente leitura e relatórios.": "Read-only and reports.",
+"Somente leitura e relatórios. · conectado desde {0}": "Read-only and reports. · connected since {0}",
+"Somente leitura: apenas o <b>Admin Global</b> altera usuários e permissões.": "Read-only: only the <b>Global Admin</b> changes users and permissions.",
+"Status": "Status",
+"Sua credencial, aparência do sistema e acessos.": "Your credential, system appearance and access.",
+"Sáb": "Sat",
+"TEMAS": "THEMES",
+"TI": "IT",
+"TI · {0}": "IT · {0}",
+"TI · Laboratório · {0}": "IT · Lab · {0}",
+"Tema aplicado: Alto contraste.": "Theme applied: High contrast.",
+"Tema aplicado: Areia.": "Theme applied: Sand.",
+"Tema aplicado: Carbono.": "Theme applied: Carbon.",
+"Tema aplicado: Claro (padrão).": "Theme applied: Light (default).",
+"Tema aplicado: Gelo.": "Theme applied: Ice.",
+"Tema aplicado: Meia-noite.": "Theme applied: Midnight.",
+"Tema aplicado: Vermelho e branco.": "Theme applied: Red and white.",
+"Tema aplicado: Vermelho e grafite.": "Theme applied: Red and graphite.",
+"Tema do sistema": "System theme",
+"Temas, cores, avatares e marca": "Themes, colors, avatars and brand",
+"Temas, inclusive vermelho e branco, cores, molduras e avatares. Tudo salvo na hora.": "Themes, including red and white, colors, frames and avatars. Everything saved instantly.",
+"Tempo": "Time",
+"Tempo estimado de aplicação (Ansible, um alvo por vez)": "Estimated application time (Ansible, one target at a time)",
+"Ter": "Tue",
+"Teste admin": "Teste admin",
+"Texto pronto para a gestão, sem jargão, com os números do ciclo.": "Ready-made text for management, no jargon, with the cycle's numbers.",
+"Tigre": "Tiger",
+"Tipo": "Type",
+"Toda execução com operador, alvos, duração e resultado por máquina.": "Every run with operator, targets, duration and result per machine.",
+"Todas": "All",
+"Todos": "All",
+"Todos os alvos ok.": "All targets ok.",
+"Troque quando quiser. A escolha vira o padrão do sistema ao abrir. Na visão por IP, cada máquina mostra o IP ao dar zoom.": "Change whenever you like. The choice becomes the system default on open. In the by-IP view, each machine shows its IP when you zoom in.",
+"Tudo o que foi simulado, aplicado e revertido, com o que entrou em cada ciclo. Use para se defender quando culparem a atualização.": "Everything that was simulated, applied and rolled back, with what went into each cycle. Use it to defend yourself when the update gets blamed.",
+"Título": "Title",
+"Ubuntu LTS suportado (release configurável; padrão": "Supported Ubuntu LTS (configurable release; default",
+"Ubuntu LTS suportado (release configurável; padrão {0}, {1}).": "Supported Ubuntu LTS (configurable release; default {0}, {1}).",
+"Ubuntu Pro (+esm)": "Ubuntu Pro (+esm)",
+"Ubuntu Pro (+esm): {0}": "Ubuntu Pro (+esm): {0}",
+"Ubuntu Pro (+esm): {0} · Protegidos pela aplicação: {1} · Sem correção publicada: {2}": "Ubuntu Pro (+esm): {0} · Protected by the application: {1} · No published fix: {2}",
+"Ubuntu e Canonical": "Ubuntu and Canonical",
+"Um passeio por cada função do sistema, com destaque animado. Você liga, desliga e refaz quando quiser.": "A tour of each system feature, with animated highlighting. Turn it on, off and redo it whenever you like.",
+"Um passeio rápido por cada função, em cerca de {0} minutos. Você pode pular a qualquer momento (Esc) e ligar ou desligar o guia em Ajuda → Guia animado.": "A quick tour of each feature, in about {0} minutes. You can skip at any time (Esc) and turn the guide on or off in Help → Animated guide.",
+"Um por linha. Nunca entram no plano.": "One per line. They never enter the plan.",
+"Urgente": "Urgent",
+"Usar scripts de correção (Deploy)": "Use fix scripts (Deploy)",
+"Usuário": "User",
+"Usuário adicionado.": "User added.",
+"Usuário bloqueado pelo Admin Global. Acesso negado.": "User blocked by the Global Admin. Access denied.",
+"Usuários": "Users",
+"Usuários ({0})": "Users ({0})",
+"Usuários e permissões": "Users and permissions",
+"Validação (contraprova)": "Validation (counter-proof)",
+"Velocidade": "Speed",
+"Velocidade do simulador": "Simulator speed",
+"Ver a auditoria": "View the audit log",
+"Ver alvos": "View targets",
+"Ver auditoria (quem fez o quê e quando)": "View audit log (who did what and when)",
+"Ver painéis e histórico": "View dashboards and history",
+"Ver painéis, histórico, relatórios e documentação": "View dashboards, history, reports and documentation",
+"Ver todas no calendário": "See all in the calendar",
+"Verde": "Green",
+"Verificando a cadeia…": "Verifying the chain…",
+"Vermelho": "Red",
+"Vermelho e branco": "Red and white",
+"Vermelho e grafite": "Red and graphite",
+"Versão alvo": "Target version",
+"Versão corrigida": "Fixed version",
+"Violeta": "Violet",
+"Visão do radar": "Radar view",
+"Visão geral do ciclo de correção.": "Overview of the fix cycle.",
+"Visão padrão do radar": "Default radar view",
+"Visão padrão do radar salva.": "Default radar view saved.",
+"Visão por IP": "By IP view",
+"Visão por IP (padrão) ou por departamento, busca por IP/nome e exportação em CSV. O guia animado fica em": "By IP view (default) or by department, search by IP/name and CSV export. The animated guide is in",
+"Visão por IP (padrão) ou por departamento, busca por IP/nome e exportação em CSV. O guia animado fica em {0}; os avatares SVG são criados no código ({1} e {2}). Mapa animado: servidor Sealix no centro, firewall/proxy (cadastrado em Configurações), Canonical e Defender à esquerda e as máquinas agrupadas pela coluna opcional {3} da planilha de IPs (sem ela, pela rede /{4}). Clique numa máquina para ver disparo, saída, chegada e a rota. No servidor real ({5}) o radar só anima depois de uma aplicação.": "By IP view (default) or by department, search by IP/name and CSV export. The animated guide is in {0}; the SVG avatars are created in code ({1} and {2}). Animated map: Sealix server in the center, firewall/proxy (registered in Settings), Canonical and Defender on the left and the machines grouped by the optional {3} column of the IP spreadsheet (without it, by network /{4}). Click a machine to see dispatch, departure, arrival and the route. On the real server ({5}) the radar only animates after an application",
+"Visão por IP ou por departamento": "By IP or by department view",
+"Visão por IP: dê zoom, clique num departamento ou busque um IP. Quem acabou de receber o pacote mostra o IP por {0} s.": "By IP view: zoom in, click a department or search an IP. Whoever just received the package shows its IP for {0} s.",
+"Visão por departamento": "By department view",
+"Visão por departamento. Será o padrão ao abrir o radar.": "By department view. It will be the default when the radar opens.",
+"Você define a data do próximo ciclo. Clique no dia.": "You set the date of the next cycle. Click the day.",
+"Você está vendo <b>dados de demonstração</b> (fictícios: CVE-{0}-*, IPs de documentação). Para usar com dados reais, apague tudo em <a href=\"#config\" onclick=\"ir('config');return false\">Configurações</a>.": "You are viewing <b>demo data</b> (fictional: CVE-{0}-*, documentation IPs). To use it with real data, erase everything in <a href=\"#config\" onclick=\"ir('config');return false\">Settings</a>.",
+"Você está vendo dados de demonstração (fictícios).": "You are viewing demo data (fictional).",
+"Volta os pacotes à versão anterior usando a evidência ANTES gravada no próprio alvo.": "Returns the packages to the previous version using the BEFORE evidence recorded on the target itself.",
+"Voltar": "Back",
+"William · {0}": "William · {0}",
+"[{0}] Início: SIMULAR · pacotes · anel \"Laboratório\" · {1} alvo(s), um por vez.": "[{0}] Start: SIMULATE · packages · ring \"Lab\" · {1} target(s), one at a time.",
+"[{0}] Pacotes ({1}): openssl, {2}, curl, sudo, linux-image-generic, libc{3}, openssh-server, python{4}, libxml{5}, git, vim": "[{0}] Packages ({1}): openssl, {2}, curl, sudo, linux-image-generic, libc{3}, openssh-server, python{4}, libxml{5}, git, vim",
+"[{0}] Fim: {1} ok · {2} falha(s) · {3} pulado(s) · {4}s no simulador. Estimativa real com serial {5}: {6} s.": "[{0}] End: {1} ok · {2} failed · {3} skipped · {4}s in the simulator. Real estimate with serial {5}: {6} s.",
+"[{0}] Início: APLICAR · pacotes · anel \"Laboratório\" · {1} alvo(s), um por vez.": "[{0}] Start: APPLY · packages · ring \"Lab\" · {1} target(s), one at a time.",
+"[{0}] {1}: Atualizar índice do apt (falha bloqueia) … ok": "[{0}] {1}: Update apt index (failure blocks) … ok",
+"[{0}] {1}: Conexão SSH … ok": "[{0}] {1}: SSH connection … ok",
+"[{0}] {1}: Evidência ANTES (dpkg-query) … ok": "[{0}] {1}: BEFORE evidence (dpkg-query) … ok",
+"[{0}] {1}: Relatório da simulação … ok": "[{0}] {1}: Simulation report … ok",
+"[{0}] {1}: apt-get -s install --only-upgrade … ok": "[{0}] {1}: apt-get -s install --only-upgrade … ok",
+"[{0}] {1}: concluído.": "[{0}] {1}: done.",
+"[{0}] {1}: Evidência DEPOIS (dpkg-query) … ok": "[{0}] {1}: AFTER evidence (dpkg-query) … ok",
+"[{0}] {1}: Verificar serviços essenciais … ok": "[{0}] {1}: Check essential services … ok",
+"[{0}] {1}: apt-get install --only-upgrade … ok": "[{0}] {1}: apt-get install --only-upgrade … ok",
+"[{0}] Pacotes ({1}): openssl, {2}, curl, sudo, linux-image-generic, libc{3}, openssh-server, python{4}, libxml{5}, git, ferramenta-interna, vim": "[{0}] Packages ({1}): openssl, {2}, curl, sudo, linux-image-generic, libc{3}, openssh-server, python{4}, libxml{5}, git, ferramenta-interna, vim",
+"[{0}] Início: SIMULAR · pacotes · anel \"Piloto\" · {1} alvo(s), um por vez.": "[{0}] Start: SIMULATE · packages · ring \"Pilot\" · {1} target(s), one at a time.",
+"[{0}] {1} {2}: inacessível (timeout SSH). Pulando para o próximo.": "[{0}] {1} {2}: unreachable (SSH timeout). Skipping to the next one.",
+"[{0}] {1}: apt update falhou: {2} Forbidden (proxy/firewall bloqueando o repositório). Aplicação bloqueada neste alvo.": "[{0}] {1}: apt update failed: {2} Forbidden (proxy/firewall blocking the repository). Application blocked on this target.",
+"[{0}] Fim: {1} ok · {2} falha(s) · {3} pulado(s) · {4}s no simulador. Estimativa real com serial {5}: {6} min.": "[{0}] End: {1} ok · {2} failed · {3} skipped · {4}s in the simulator. Real estimate with serial {5}: {6} min.",
+"[{0}] Início: APLICAR · pacotes · anel \"Piloto\" · {1} alvo(s), um por vez.": "[{0}] Start: APPLY · packages · ring \"Pilot\" · {1} target(s), one at a time.",
+"[{0}] {1} {2}: excluído (falhou na simulação).": "[{0}] {1} {2}: excluded (failed the simulation).",
+"[{0}] Fim: {1} ok · {2} falha(s) · {3} pulado(s) · {4}s no simulador. Estimativa real com serial {5}: {6} h.": "[{0}] End: {1} ok · {2} failed · {3} skipped · {4}s in the simulator. Real estimate with serial {5}: {6} h.",
+"[{0}] Início: APLICAR · pacotes · anel \"Lote {1}\" · {2} alvo(s), um por vez.": "[{0}] Start: APPLY · packages · ring \"Batch {1}\" · {2} target(s), one at a time.",
+"[{0}] Início: SIMULAR · pacotes · anel \"Lote {1}\" · {2} alvo(s), um por vez.": "[{0}] Start: SIMULATE · packages · ring \"Batch {1}\" · {2} target(s), one at a time.",
+"[{0}] Modo massivo (mais de {1} alvos): o log mostra só falhas, pulados e o progresso a cada {2} alvos. No Ansible real continua um alvo por vez (serial {3}).": "[{0}] Bulk mode (more than {1} targets): the log shows only failures, skipped ones and progress every {2} targets. On real Ansible it stays one target at a time (serial {3}).",
+"[{0}] Progresso: {1} · {2} ok · {3} falha(s) · {4} pulado(s)": "[{0}] Progress: {1} · {2} ok · {3} failed · {4} skipped",
+"[{0}] Início: SIMULAR · reverter · anel \"Laboratório\" · {1} alvo(s), um por vez.": "[{0}] Start: SIMULATE · roll back · ring \"Lab\" · {1} target(s), one at a time.",
+"[{0}] {1}: Conferir versões anteriores no cache/repositório … ok": "[{0}] {1}: Check previous versions in cache/repository … ok",
+"[{0}] {1}: Evidência DEPOIS … ok": "[{0}] {1}: AFTER evidence … ok",
+"[{0}] {1}: Ler evidência ANTES do ciclo … ok": "[{0}] {1}: Read the BEFORE evidence of the cycle … ok",
+"[{0}] {1}: apt-get -s install pacote=versão_anterior … ok": "[{0}] {1}: apt-get -s install package=previous_version … ok",
+"[{0}] Início: APLICAR · reverter · anel \"Laboratório\" · {1} alvo(s), um por vez.": "[{0}] Start: APPLY · roll back · ring \"Lab\" · {1} target(s), one at a time.",
+"[{0}] {1}: apt-get install pacote=versão_anterior … ok": "[{0}] {1}: apt-get install package=previous_version … ok",
+"[{0}] Início: SIMULAR · deploy · anel \"Laboratório\" · {1} alvo(s), um por vez.": "[{0}] Start: SIMULATE · deploy · ring \"Lab\" · {1} target(s), one at a time.",
+"[{0}] {1}: Backup do estado (função backup do script) … ok": "[{0}] {1}: State backup (script's backup function) … ok",
+"[{0}] {1}: Conferir SHA-{2} no destino … ok": "[{0}] {1}: Check SHA-{2} on the destination … ok",
+"[{0}] {1}: Copiar script para /var/lib/sealix/deploy … ok": "[{0}] {1}: Copy script to /var/lib/sealix/deploy … ok",
+"[{0}] {1}: Executar em modo --simular … ok": "[{0}] {1}: Run in --simular mode … ok",
+"[{0}] {1}: Testar rollback disponível … ok": "[{0}] {1}: Test that rollback is available … ok",
+"[{0}] Início: APLICAR · deploy · anel \"Laboratório\" · {1} alvo(s), um por vez.": "[{0}] Start: APPLY · deploy · ring \"Lab\" · {1} target(s), one at a time.",
+"[{0}] {1}: Executar --aplicar … ok": "[{0}] {1}: Run --aplicar … ok",
+"[{0}] Início: SIMULAR · pacotes · anel \"Avulsa (planilha)\" · {1} alvo(s), um por vez.": "[{0}] Start: SIMULATE · packages · ring \"Ad hoc (spreadsheet)\" · {1} target(s), one at a time.",
+"[{0}] Início: APLICAR · pacotes · anel \"Avulsa (planilha)\" · {1} alvo(s), um por vez.": "[{0}] Start: APPLY · packages · ring \"Ad hoc (spreadsheet)\" · {1} target(s), one at a time.",
+"[{0}] Início: SIMULAR · reverter · anel \"Avulsa (planilha)\" · {1} alvo(s), um por vez.": "[{0}] Start: SIMULATE · roll back · ring \"Ad hoc (spreadsheet)\" · {1} target(s), one at a time.",
+"[{0}] Início: SIMULAR · deploy · anel \"Avulsa (planilha)\" · {1} alvo(s), um por vez.": "[{0}] Start: SIMULATE · deploy · ring \"Ad hoc (spreadsheet)\" · {1} target(s), one at a time.",
+"[{0}] Playbook gerado automaticamente e salvo: /opt/sealix/playbooks/{1}-{2}/{3}-{4}.yml (SHA-{5} {6}…)": "[{0}] Playbook generated automatically and saved: /opt/sealix/playbooks/{1}-{2}/{3}-{4}.yml (SHA-{5} {6}…)",
+"a fazer": "to do",
+"alvo(s)": "target(s)",
+"anel avulsa: Arquivo recusado: isto é o CSV de vulnerabilidades do Defender. Importe em Importar CSV.": "avulsa ring: File rejected: this is the Defender vulnerability CSV. Import it in Import CSV.",
+"anel lab · simular": "lab ring · simulate",
+"anotações": "notes",
+"automaticamente…": "automatically…",
+"ações hoje": "actions today",
+"backup/rollback": "backup/rollback",
+"claro": "light",
+"com CVE aberta": "with open CVE",
+"da planilha de IPs (sem ela, pela rede /{0}). Clique numa máquina para ver disparo, saída, chegada e a rota. No servidor real (": "of the IP spreadsheet (without it, by network /{0}). Click a machine to see dispatch, departure, arrival and the route. On the real server (",
+"def.csv: {0} CVE(s) · saíram {1} vs. anterior (contraprova)": "def.csv: {0} CVE(s) · {1} gone vs. previous (counter-proof)",
+"digite o id do anel": "type the ring id",
+"e": "and",
+"endereço ip": "ip address",
+"escuro": "dark",
+"ex.: lote{0}, openssl, Login": "e.g.: batch{0}, openssl, Login",
+"ex.: openssl": "e.g.: openssl",
+"execuções": "runs",
+"falha": "failed",
+"feito": "done",
+"fw-borda (exemplo)<br>{0}": "fw-borda (example)<br>{0}",
+"id do anel": "ring id",
+"id: avulsa": "id: avulsa",
+"id: lab": "id: lab",
+"id: lote{0}": "id: lote{0}",
+"id: piloto": "id: piloto",
+"ips.csv: Arquivo recusado: isto é uma planilha de IPs. Importe-a em Anéis e alvos. Aqui só entra o CSV de vulnerabilidades do Defender.": "ips.csv: File rejected: this is an IP spreadsheet. Import it in Rings and targets. Only the Defender vulnerability CSV goes here.",
+"{0}<br><small class=\"soft\">TI · Laboratório</small>": "{0}<br><small class=\"soft\">IT · Lab</small>",
+"liberado": "released",
+"no início do script. Empresas podem trocar nome e logo, mantendo o crédito de quem desenvolveu na tela de login.": "at the top of the script. Companies can swap the name and logo, keeping the credit to the developer on the login screen.",
+"nome,ip": "name,ip",
+"nome,ip,departamento": "name,ip,department",
+"nome@empresa.com": "name@company.com",
+"não cadastrado": "not registered",
+"ok": "ok",
+"ou clique para escolher o arquivo (.csv, vírgula ou ponto e vírgula)": "or click to choose the file (.csv, comma or semicolon)",
+"pacotes · anel lab · {0} alvo(s)": "packages · lab ring · {0} target(s)",
+"para os anéis.": "for the rings.",
+"parcial": "partial",
+"reverter": "roll back",
+"seladas agora": "sealed now",
+"sem acesso": "no access",
+"sim": "yes",
+"simular · Lote {0} · fim {1}": "simulate · Batch {0} · end {1}",
+"srv-a<br><small class=\"soft\">Rede {0}</small>": "srv-a<br><small class=\"soft\">Network {0}</small>",
+"srv-b<br><small class=\"soft\">Rede {0}</small>": "srv-b<br><small class=\"soft\">Network {0}</small>",
+"{0}<br><small class=\"soft\">RH</small>": "{0}<br><small class=\"soft\">HR</small>",
+"{0}<br><small class=\"soft\">Marketing</small>": "{0}<br><small class=\"soft\">Marketing</small>",
+"{0}<br><small class=\"soft\">Financeiro</small>": "{0}<br><small class=\"soft\">Finance</small>",
+"{0}<br><small class=\"soft\">Comercial</small>": "{0}<br><small class=\"soft\">Sales</small>",
+"{0}<br><small class=\"soft\">TI</small>": "{0}<br><small class=\"soft\">IT</small>",
+"{0}<br><small class=\"soft\">Jurídico</small>": "{0}<br><small class=\"soft\">Legal</small>",
+"sugestão: ferramenta-interna": "suggestion: ferramenta-interna",
+"tentou abrir a página": "tried to open the page",
+"ubuntu.com/security<br>porta {0}": "ubuntu.com/security<br>port {0}",
+"v{0} · simulador": "v{0} · simulator",
+"vazio = sem firewall": "empty = no firewall",
+"· {0}, {1}. Se você mudar a seleção, o Sealix gera e salva um novo sozinho.": "· {0}, {1}. If you change the selection, Sealix generates and saves a new one on its own.",
+"· CSV do Defender recebido · {0} CVE(s) · ciclo {1}": "· Defender CSV received · {0} CVE(s) · cycle {1}",
+"· Consulta Canonical (ubuntu.com/security, {0}) · {1} · cruzando dados": "· Canonical lookup (ubuntu.com/security, {0}) · {1} · cross-checking",
+"· Playbook gerado no servidor · pacotes: openssl, {0}, curl, sudo, linux-image-generic, libc{1}, openssh-server, python{2}, libxml{3}, git, vim": "· Playbook generated on the server · packages: openssl, {0}, curl, sudo, linux-image-generic, libc{1}, openssh-server, python{2}, libxml{3}, git, vim",
+"Águia": "Eagle",
+"Âmbar": "Amber",
+"É só de acréscimo e fica separada dos dados: \"Começar do zero\", recarregar a demonstração ou restaurar backup <b>não apagam</b> a auditoria. Cada evento é encadeado ao anterior por SHA-{0}; se alguém alterar ou apagar um evento, o botão <b>Verificar integridade</b> mostra em qual evento a cadeia quebrou.": "It is append-only and kept separate from the data: \"Start from scratch\", reloading the demo or restoring a backup <b>do not erase</b> the audit log. Each event is chained to the previous one by SHA-{0}; if someone changes or deletes an event, the <b>Verify integrity</b> button shows at which event the chain broke.",
+"É um": "It is a",
+"É um <b>simulador</b>: a execução em máquinas mostrada na tela é simulada. A execução real é feita pelo playbook do Kit, rodando no seu servidor Ansible.": "It is a <b>simulator</b>: the execution on machines shown on screen is simulated. Real execution is done by the Kit's playbook, running on your Ansible server.",
+"Óculos escuro": "Dark sunglasses",
+"Óculos grisalho": "Gray glasses",
+"Óculos loiro": "Blond glasses",
+"Óculos moreno": "Brunette glasses",
+"Óculos ruivo": "Redhead glasses",
+"Última reimportação do CSV do Defender ({0}, {1}): {2} CVE(s) deixaram de ser reportadas em relação ao CSV anterior.": "Last re-import of the Defender CSV ({0}, {1}): {2} CVE(s) stopped being reported compared to the previous CSV.",
+"Últimas execuções": "Latest runs",
+"Último percurso": "Last route",
+"é simulada nesta versão; o conteúdo pode ser baixado e copiado para o servidor.": "is simulated in this version; the content can be downloaded and copied to the server.",
+"— selecione (sem pré-seleção) —": "— select (no pre-selection) —",
+"— selecione —": "— select —",
+"… e mais {0}.": "… and {0} more.",
+"… e mais {0}": "… and {0} more",
+"…) e IPs da faixa privada": "…) and IPs from the private range",
+"⏸ Pausar": "⏸ Pause",
+"▶ Continuar": "▶ Resume",
+"▶ Iniciar guia agora": "▶ Start guide now",
+"● credencial ativa": "● active credential",
+"⛶ Tela cheia": "⛶ Full screen",
+"⚡<small>Raio</small>": "⚡<small>Lightning</small>",
+"⬇ CSV": "⬇ CSV",
+"🐉<small>Dragão</small>": "🐉<small>Dragon</small>",
+"🐙<small>Polvo</small>": "🐙<small>Octopus</small>",
+"🐯<small>Tigre</small>": "🐯<small>Tiger</small>",
+"🐺<small>Lobo</small>": "🐺<small>Wolf</small>",
+"👻<small>Fantasma</small>": "👻<small>Ghost</small>",
+"👽<small>Alien</small>": "👽<small>Alien</small>",
+"👾<small>Pixel</small>": "👾<small>Pixel</small>",
+"💠<small>Cristal</small>": "💠<small>Crystal</small>",
+"📌 Anotações e lembretes": "📌 Notes and reminders",
+"📌 Lembrete {0}: openssl · Reiniciar nginx depois do openssl no lote{1}": "📌 Reminder {0}: openssl · Restart nginx after openssl in batch{1}",
+"📌 Lembretes (próximos {0} dias)": "📌 Reminders (next {0} days)",
+"🔒 Sem acesso: a credencial Auditor não permite aplicar e reverter correções. Quem pode: Administrador, Operador.": "🔒 No access: the Auditor credential cannot apply and roll back fixes. Who can: Administrator, Operator.",
+"🔒 Sem acesso: a credencial Auditor não permite criar e apagar anotações do calendário. Quem pode: Admin Global, Administrador, Operador.": "🔒 No access: the Auditor credential cannot create and delete calendar notes. Who can: Global Admin, Administrator, Operator.",
+"🔒 Sem acesso: a credencial Auditor não permite importar, revisar o plano e simular. Quem pode: Administrador, Operador.": "🔒 No access: the Auditor credential cannot import, review the plan and simulate. Who can: Administrator, Operator.",
+"🔒 Sem acesso: a credencial Auditor não permite ver a auditoria. Quem pode: Admin Global.": "🔒 No access: the Auditor credential cannot view the audit log. Who can: Global Admin.",
+"🔒 Sem acesso: a credencial Operador não permite alterar configurações. Quem pode: Administrador.": "🔒 No access: the Operator credential cannot change settings. Who can: Administrator.",
+"🚀<small>Foguete</small>": "🚀<small>Rocket</small>",
+"🛡 fw-borda (exemplo) · {0}": "🛡 fw-borda (example) · {0}",
+"🛡️<small>Cavaleiro</small>": "🛡️<small>Knight</small>",
+"🛰️<small>Satélite</small>": "🛰️<small>Satellite</small>",
+"🤖<small>Robô</small>": "🤖<small>Robot</small>",
+"🥷<small>Ninja</small>": "🥷<small>Ninja</small>",
+"🦅<small>Águia</small>": "🦅<small>Eagle</small>",
+"🦉<small>Coruja</small>": "🦉<small>Owl</small>",
+"🦊<small>Raposa</small>": "🦊<small>Fox</small>",
+"🦾<small>Ciborgue</small>": "🦾<small>Cyborg</small>",
+"🧙<small>Mago</small>": "🧙<small>Wizard</small>",
+"Laboratório": "Lab",
+"pacotes": "packages",
+"{0} pacote(s)": "{0} package(s)",
+"{0} ok": "{0} ok",
+"Sealix (automático)": "Sealix (automatic)",
+"Anéis e alvos": "Rings and targets",
+"Configurações": "Settings",
+"Documentação": "Documentation",
+"Importar CSV": "Import CSV",
+"Simular e aplicar": "Simulate and apply",
+"Pacote": "Package",
+"Pacotes": "Packages",
+"Simular": "Simulate",
+"Versão": "Version",
+"Corrigível": "Fixable",
+"Crítica": "Critical",
+"Português": "Portuguese",
+"English": "English",
+"O que é importante lembrar?": "What is important to remember?",
+"máquinas no parque": "machines in the fleet",
+"Mapa animado da rede": "Animated network map",
+"Mais idiomas (por exemplo, espanhol).": "More languages (for example, Spanish).",
+"Protegido": "Protected",
+"Não afetado": "Not affected",
+"Corrigível · manual": "Fixable · manual",
+"Em andamento": "In progress",
+"Concluído": "Done",
+"Cancelado": "Cancelled",
+"Aguardando": "Pending",
+"Simulado": "Simulated",
+"Aplicado": "Applied",
+"Revertido": "Rolled back",
+"Operador": "Operator",
+"Administrador": "Administrator",
+"Admin Global": "Global Admin",
+"Auditor": "Auditor",
+"Apelido": "Nickname",
+"Início": "Start",
+"Fim": "End",
+"Duração": "Duration",
+"Alvos": "Targets",
+"Máquinas": "Machines",
+"Máquina": "Machine",
+"Lote grande (mais de {0} alvos): o log mostra só falhas, pulados e o progresso a cada {1} alvos. A execução continua sempre um alvo por vez (serial {2}): o pacote é enviado, concluído e só então segue para o próximo.": "Large batch (more than {0} targets): the log shows only failures, skipped ones and progress every {1} targets. Execution always stays one target at a time (serial {2}): the package is sent, completed and only then does it move to the next one.",
+"Princípio de projeto: aplicar sempre um dispositivo por vez, nunca em paralelo nem em massa. O Sealix envia o pacote, espera concluir e só então segue para o próximo, para não sobrecarregar a rede. Evolução prevista: pausa, retomada e janela de execução.": "Design principle: always apply to one device at a time, never in parallel or in bulk. Sealix sends the package, waits for it to finish and only then moves on to the next one, so the network is never overloaded. Planned: pause, resume and execution window.",
+"{0} alvo(s) importados para {1}. Lote grande: log resumido; a execução continua um alvo por vez.": "{0} target(s) imported into {1}. Large batch: summarized log; execution stays one target at a time.",
+"alterar configurações": "change settings",
+"aplicar e reverter correções": "apply and roll back fixes",
+"importar, revisar o plano e simular": "import, review the plan and simulate",
+"usar scripts de correção (Deploy)": "use fix scripts (Deploy)",
+"ver a auditoria": "view the audit log",
+"gerenciar usuários e permissões": "manage users and permissions",
+"criar e apagar anotações do calendário": "create and delete calendar notes",
+"ver painéis e histórico": "view dashboards and history",
+"ver painéis, histórico, relatórios e documentação": "view dashboards, history, reports and documentation",
+"Cadeia íntegra.": "Chain intact.",
+"conteúdo do evento foi alterado.": "event content was altered.",
+"CSV de vulnerabilidades": "Vulnerability CSV",
+"usuário bloqueado": "user blocked",
+"automático (cruzamento)": "automatic (cross-check)",
+"automático (plano)": "automatic (plan)",
+"(mais recente do repositório)": "(latest from the repository)",
+"sem chegada": "no arrival",
+"saída {0}": "departure {0}",
+"Sistema": "System",
+"Auditoria": "Audit",
+"Baixar": "Download",
+"Baixar modelo": "Download template",
+"Credencial": "Credential",
+"Verificar integridade": "Verify integrity",
+"estimado": "estimated",
+"PULADO": "SKIPPED",
+"Comercial": "Sales",
+"Marketing": "Marketing",
+"Financeiro": "Finance",
+"Logística": "Logistics",
+"Atendimento": "Support",
+"Jurídico": "Legal",
+"aguardando": "pending",
+"pulado": "skipped",
+"Próximo": "Next",
+"Anterior": "Previous",
+"Pular": "Skip",
+"Fechar": "Close",
+"Cancelar": "Cancel",
+"Salvar": "Save",
+"Apagar esta anotação?": "Delete this note?",
+"Substituir os dados atuais pelos dados de demonstração?": "Replace the current data with the demo data?",
+"Isso apaga CVEs, anéis, histórico e scripts deste navegador. Digite APAGAR para confirmar.": "This erases CVEs, rings, history and scripts in this browser. Type DELETE to confirm."
+};
+const I18N_RX=[["^(<b>[^<]*</b>) disparo → (.+?) \\((\\S+)\\) · (.+?) · saída (\\S+) · chegada (\\S+) · <span class=\\\"r-ok\\\">OK</span>( · estimado)?$", "$1 dispatch → $2 ($3) · $t4 · departure $5 · arrival $6 · <span class=\"r-ok\">OK</span>$7"], ["^(<b>[^<]*</b>) disparo → (.+?) \\((\\S+)\\) · (.+?) · saída (\\S+) · chegada (\\S+) · <span class=\\\"r-falha\\\">FALHA</span>( · estimado)?$", "$1 dispatch → $2 ($3) · $t4 · departure $5 · arrival $6 · <span class=\"r-falha\">FAILED</span>$7"], ["^(<b>[^<]*</b>) disparo → (.+?) \\((\\S+)\\) · (.+?) · saída (\\S+) · sem chegada · <span class=\\\"r-pulado\\\">PULADO</span>( · estimado)?$", "$1 dispatch → $2 ($3) · $t4 · departure $5 · no arrival · <span class=\"r-pulado\">SKIPPED</span>$6"], ["^requer: (.+)$", "requires: $t1"], ["^<b>Cadeia quebrada no evento #(\\d+):</b> conteúdo do evento foi alterado\\.$", "<b>Chain broken at event #$1:</b> event content was altered."], ["^(\\d+) alvo\\(s\\) importados para (.+?)\\. Lote grande: log resumido; a execução continua um alvo por vez\\.$", "$1 target(s) imported into $t2. Large batch: summarized log; execution stays one target at a time."], ["^(\\d+) alvo\\(s\\) importados para (.+?)\\.$", "$1 target(s) imported into $t2."], ["^Bem-vindo\\(a\\), (.+)\\. Perfil: (.+)\\.$", "Welcome, $1. Profile: $t2."], ["^Olá, (.+)$", "Hello, $1"], ["^Simulação (\\S+) aprovada para este plano: aplicação liberada \\(alvos que falharam ficam de fora\\)\\.$", "Simulation $1 approved for this plan: application unlocked (targets that failed are left out)."], ["^\\[(\\S+)\\] (\\d+) alvo\\(s\\) falharam na simulação (\\S+) e ficam FORA desta aplicação\\.$", "[$1] $2 target(s) failed the simulation $3 and stay OUT of this application."], ["^Repetindo (\\S+)$", "Repeating $1"], ["^sessão (\\S+)$", "session $1"], ["^disparo → (.+?) \\((\\S+)\\) · (.+?) · saída (\\S+) · chegada (\\S+) ·$", "dispatch → $1 ($2) · $t3 · departure $4 · arrival $5 ·"], ["^disparo → (.+?) \\((\\S+)\\) · (.+?) · saída (\\S+) · sem chegada ·$", "dispatch → $1 ($2) · $t3 · departure $4 · no arrival ·"], ["^(\\S+) \\((\\S+)\\): pulado — inacessível \\(timeout SSH\\)$", "$1 ($2): skipped — unreachable (SSH timeout)"], ["^(\\S+) \\((\\S+)\\): excluído — falhou na simulação$", "$1 ($2): excluded — failed the simulation"], ["^(\\S+) \\((\\S+)\\): pulado$", "$1 ($2): skipped"], ["^<b>(\\S+)</b> · Playbook gerado no servidor · pacotes: (.+)$", "<b>$1</b> · Playbook generated on the server · packages: $2"], ["^pacotes · anel lab · (\\d+) ok, (\\d+) falha\\(s\\), (\\d+) pulado\\(s\\) · (.+)$", "packages · lab ring · $1 ok, $2 failed, $3 skipped · $4"], ["^Confirmação incorreta\\. Digite exatamente: (.+)$", "Incorrect confirmation. Type exactly: $1"], ["^Exemplo carregado: (\\d+) CVEs fictícias\\.$", "Sample loaded: $1 fictional CVEs."], ["^chegada (.+?)( ·)?$", "arrival $1$2"], ["^saída (.+?)( ·)?$", "departure $1$2"], ["^sem chegada( ·)?$", "no arrival$1"], ["^FEV (\\d+)$", "FEB $1"], ["^ABR (\\d+)$", "APR $1"], ["^MAI (\\d+)$", "MAY $1"], ["^AGO (\\d+)$", "AUG $1"], ["^SET (\\d+)$", "SEP $1"], ["^OUT (\\d+)$", "OCT $1"], ["^DEZ (\\d+)$", "DEC $1"]];
+</script>
+<script>
 "use strict";
 /* =====================================================================
    1. CONSTANTES CUSTOMIZÁVEIS
    ===================================================================== */
-const VERSAO = "0.2.7";
+const VERSAO = "0.2.8";
 
 // Cores de destaque do perfil (todas com contraste AA sobre branco)
 const CORES = [
@@ -637,8 +1607,109 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const agora=()=>new Date().toISOString();
-const fmt=d=>new Date(d).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
-const fmtD=d=>new Date(d).toLocaleDateString("pt-BR");
+/* =====================================================================
+   IDIOMA (PT-BR / EN) — detecção automática, seletor e tradução do DOM.
+   Regra: navegador em português abre em PT; qualquer outro idioma abre em EN.
+   A escolha do analista (seletor) fica salva e vale mais que a detecção.
+   O crédito "Desenvolvido por William Santos (KaLeK)" não muda de nome.
+   ===================================================================== */
+const LANG_KEY="sealix.lang";
+function idiomaDetecta(){
+  try{const s=localStorage.getItem(LANG_KEY);if(s==="pt"||s==="en")return s;}catch(e){}
+  const l=(navigator.languages&&navigator.languages[0])||navigator.language||"pt-BR";
+  return /^pt/i.test(l)?"pt":"en";
+}
+let LANG=idiomaDetecta();
+const LOC=()=>LANG==="en"?"en-US":"pt-BR";
+const I18N_RXC=(typeof I18N_RX!=="undefined"?I18N_RX:[]).map(([a,b])=>[new RegExp(a),b]);
+const I18N_TOK=new RegExp([
+  '<span class="mono[^"]*">[\\s\\S]*?<\\/span>(?:, <span class="mono[^"]*">[\\s\\S]*?<\\/span>)*',
+  'CVE-\\d+-\\d+(?:, CVE-\\d+-\\d+)*',
+  '\\d{1,2}\\/\\d{1,2}\\/\\d{4}, \\d{1,2}:\\d{2}(?::\\d{2})? ?[AP]M',
+  '[a-z]+(?:-[a-z]+)*-\\d+',
+  '(?=[a-f]*\\d)[0-9a-f]{6,}',
+  '\\d[\\d.,:\\/]*\\d(?: ?[AP]M)?',
+  '\\d'
+].join("|"),"g");
+function tr(s){
+  if(LANG!=="en"||typeof s!=="string"||!s)return s;
+  const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(!core)return s;
+  if(window.__I18N_LOG&&!window.__I18N_LOG.has(core)){window.__I18N_LOG.add(core);console.debug("I18N\t"+core);}
+  let r=I18N_EN[core];
+  if(r===undefined){
+    const nums=[];const tpl=core.replace(I18N_TOK,x=>{nums.push(x);return "{"+(nums.length-1)+"}";});
+    if(tpl!==core){const t=I18N_EN[tpl];if(t!==undefined)r=t.replace(/\{(\d+)\}/g,(_,i)=>nums[i]??"");}
+  }
+  if(r===undefined){for(const [re,rep] of I18N_RXC){const g=core.match(re);if(g){r=rep.replace(/\$(t?)(\d)/g,(_,t,i)=>t?tr(g[i]||""):(g[i]||""));break;}}}
+  if(r===undefined&&core.indexOf("<br>")>0){let ch=false;const o=core.split("<br>").map(p=>{const t=tr(p);if(t!==p)ch=true;return t;});if(ch)r=o.join("<br>");}
+  if(r===undefined&&core.indexOf(" · ")>0){let ch=false;const o=core.split(" · ").map(p=>{const t=tr(p);if(t!==p)ch=true;return t;});if(ch)r=o.join(" · ");}
+  return r===undefined?s:m[1]+r+m[3];
+}
+const I18N_SKIP=new Set(["SCRIPT","STYLE","SVG","TEXTAREA","PRE","CANVAS"]);
+const I18N_INL=new Set(["B","I","EM","STRONG","CODE","SMALL","BR","SPAN","U","KBD","A","SUP","SUB","MARK"]);
+const I18N_ATTR=["placeholder","title","aria-label","alt"];
+const I18N_ORI=new Map();
+function i18nWalk(el){
+  if(!el||el.nodeType!==1)return;
+  const tg=el.tagName.toUpperCase();
+  if(el.id==="audTb"||(el.dataset&&el.dataset.i18n==="no"))return;
+  for(const a of I18N_ATTR){const v=el.getAttribute(a);if(v){const t=tr(v);if(t!==v){if(!el.hasAttribute("data-pt-"+a))el.setAttribute("data-pt-"+a,v);el.setAttribute(a,t);}}}
+  if(I18N_SKIP.has(tg))return;
+  const kids=el.childNodes;let hasTxt=false,hasEl=false,inl=true;
+  for(const k of kids){
+    if(k.nodeType===3){if(k.nodeValue.trim())hasTxt=true;}
+    else if(k.nodeType===1){hasEl=true;if(!I18N_INL.has(k.tagName.toUpperCase())||k.id||k.querySelector("[id],button,input,select,textarea,svg"))inl=false;}
+  }
+  if(hasTxt&&hasEl&&inl){const h=el.innerHTML,t=tr(h);if(t!==h){I18N_ORI.set(el,h);el.innerHTML=t;return;}}
+  for(const k of Array.from(kids)){
+    if(k.nodeType===3){const v=k.nodeValue;if(v.trim()){const t=tr(v);if(t!==v){if(!I18N_ORI.has(k))I18N_ORI.set(k,v);k.nodeValue=t;}}}
+    else if(k.nodeType===1)i18nWalk(k);
+  }
+}
+function i18nRestaurar(){
+  for(const [n,v] of I18N_ORI){if(!n.isConnected)continue;if(n.nodeType===3)n.nodeValue=v;else n.innerHTML=v;}
+  I18N_ORI.clear();
+  for(const a of I18N_ATTR)document.querySelectorAll("[data-pt-"+a+"]").forEach(e=>{e.setAttribute(a,e.getAttribute("data-pt-"+a));e.removeAttribute("data-pt-"+a);});
+}
+const I18N_OBS=new MutationObserver(ms=>{
+  if(LANG!=="en")return;
+  const els=new Set(),txts=new Set();
+  for(const m of ms){
+    if(m.type==="childList")m.addedNodes.forEach(n=>{if(n.nodeType===1)els.add(n);else if(n.nodeType===3)txts.add(n);});
+    else if(m.type==="characterData")txts.add(m.target);
+    else if(m.type==="attributes")els.add(m.target);
+  }
+  els.forEach(e=>{if(e.isConnected)i18nWalk(e);});
+  txts.forEach(n=>{
+    if(!n.isConnected)return;const p=n.parentElement;if(!p||els.has(p))return;
+    if(p.childNodes.length<=40&&p.tagName!=="BODY"){i18nWalk(p);}
+    else{const v=n.nodeValue;if(v.trim()){const t=tr(v);if(t!==v){if(!I18N_ORI.has(n))I18N_ORI.set(n,v);n.nodeValue=t;}}}
+  });
+  I18N_OBS.takeRecords();
+});
+function i18nLigar(){I18N_OBS.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["placeholder","title","aria-label"]});}
+const TITULO_PT="Sealix v"+"0.2.8"+" — Correção de vulnerabilidades Linux";
+function idiomaAplicar(){
+  document.documentElement.lang=LANG==="en"?"en":"pt-BR";
+  document.title=LANG==="en"?"Sealix v0.2.8 — Linux vulnerability remediation":TITULO_PT;
+  I18N_OBS.takeRecords();i18nRestaurar();
+  if(LANG==="en"){i18nWalk(document.body);}
+  I18N_OBS.takeRecords();
+  document.querySelectorAll(".lang button").forEach(b=>{b.classList.toggle("on",b.dataset.l===LANG);b.setAttribute("aria-pressed",b.dataset.l===LANG);});
+  const ps=document.getElementById("pIdioma");if(ps)ps.value=LANG;
+}
+function setIdioma(l){
+  if(l!=="pt"&&l!=="en"||l===LANG)return;
+  LANG=l;try{localStorage.setItem(LANG_KEY,l);}catch(e){}
+  i18nRestaurar();
+  montarLogin();
+  if(S&&S.user&&!$("#app").classList.contains("hidden")){montarMenu();const pg=paginaAtual;ir(pg);const nv=document.querySelector(`.nav[data-id="${pg}"]`);if(nv)nv.classList.add("act");if(GUIA.on)guiaMostrar(GUIA.i);}
+  idiomaAplicar();
+}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".lang button");if(b)setIdioma(b.dataset.l);});
+
+const fmt=d=>new Date(d).toLocaleString(LOC(),{dateStyle:"short",timeStyle:"short"});
+const fmtD=d=>new Date(d).toLocaleDateString(LOC());
 const pode=a=>S.user&&PERFIS[S.user.perfil].p.includes(a);
 /* ---------- CADEADO POR CREDENCIAL ----------
    Elemento sem permissão recebe data-trava="<ação>": aparece com cadeado e,
@@ -659,9 +1730,9 @@ document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closes
   auditar("acesso","Ação bloqueada por permissão",`${(el.textContent||el.dataset.id||el.dataset.d||"").trim().slice(0,60)} · requer: ${TRAVA_TXT[a]||a}`,"negado");},true);
 const SEVS=["Crítica","Alta","Média","Baixa"];
 const ST_TXT={corrigivel:"Corrigível",pro:"Ubuntu Pro (+esm)",semcorrecao:"Sem correção",protegido:"Protegido",naoresolvido:"Digite o pacote",naoafetado:"Não afetado",pendente:"Pendente"};
-function toast(m,t=""){const d=document.createElement("div");d.className="toast "+t;d.textContent=m;$("#toasts").appendChild(d);setTimeout(()=>d.remove(),4200);}
+function toast(m,t=""){const d=document.createElement("div");d.className="toast "+t;d.textContent=tr(m);$("#toasts").appendChild(d);setTimeout(()=>d.remove(),4200);}
 const MASSA_LIM=50,MASSA_PASSO=500;
-const durTxt=s=>s<90?s+" s":s<5400?Math.round(s/60)+" min":(s/3600).toFixed(1).replace(".",",")+" h";
+const durTxt=s=>s<90?s+" s":s<5400?Math.round(s/60)+" min":(s/3600).toFixed(1).replace(".",LANG==="en"?".":",")+" h";
 function hashIp(ip){let s=0;for(const c of ip)s+=c.charCodeAt(0)*7;return s;}
 function baixar(nome,texto,tipo="text/plain"){const b=new Blob([texto],{type:tipo+";charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
 async function sha256(txt){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(txt));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
@@ -781,7 +1852,7 @@ function hexPasso(t){
 }
 function hexStats(){
   let v=0,s=0;for(const c of HEX.cells){if(c.st===1||c.st===2)v++;else if(c.st===3)s++;}
-  const a=$("#stHosts"),b=$("#stVuln"),d=$("#stSeal");if(a){a.textContent=HEX.cells.length.toLocaleString("pt-BR");b.textContent=v.toLocaleString("pt-BR");d.textContent=s.toLocaleString("pt-BR");}
+  const a=$("#stHosts"),b=$("#stVuln"),d=$("#stSeal");if(a){a.textContent=HEX.cells.length.toLocaleString(LOC());b.textContent=v.toLocaleString(LOC());d.textContent=s.toLocaleString(LOC());}
 }
 function rgba(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;}
 function hexDesenhar(t){
@@ -1047,7 +2118,7 @@ async function executar({anelId,modo,tipo="pacotes",script=null,ref=null}){
   const NOME={simular:"Simulação",aplicar:"Aplicação"}[modo],TIPO={pacotes:"pacotes",reverter:"reversão",deploy:"deploy"}[tipo];
   auditar("execucao",`${NOME} iniciada`,`${TIPO} · anel ${anel.id} · ${anel.hosts.length} alvo(s)${script?` · script ${script.nome} v${script.versao}`:""}${ref?` · desfaz ${ref}`:""}`);
   const log=$("#log"),bl=$("#barLote"),bh=$("#barHost"),ct=$("#contador");
-  const w=(t,c="")=>{log.insertAdjacentHTML("beforeend",`<span class="${c}">[${new Date().toLocaleTimeString("pt-BR")}] ${esc(t)}</span>\n`);log.scrollTop=log.scrollHeight;};
+  const w=(t,c="")=>{log.insertAdjacentHTML("beforeend",`<span class="${c}">[${new Date().toLocaleTimeString(LOC())}] ${esc(t)}</span>\n`);log.scrollTop=log.scrollHeight;};
   const d=S.cfg.velocidade==="rapida"?35:170;
   const MASSA=anel.hosts.length>MASSA_LIM;   // modo massivo: sem animação por passo, log só de exceções
   const vw=w;let linhasOk=0;
@@ -1059,7 +2130,7 @@ async function executar({anelId,modo,tipo="pacotes",script=null,ref=null}){
   const ini=Date.now();let ok=0,falha=0,pulado=0;const detalhes=[];
   RAD.exec={anel:anel.id,anelNome:anel.nome,modo,tipo,inicio:ini,fim:0,total:anel.hosts.length};
   w(`Início: ${modo.toUpperCase()} · ${tipo} · anel "${anel.nome}" · ${anel.hosts.length} alvo(s), um por vez.`,"in");
-  if(MASSA)w(`Modo massivo (mais de ${MASSA_LIM} alvos): o log mostra só falhas, pulados e o progresso a cada ${MASSA_PASSO} alvos. No Ansible real continua um alvo por vez (serial 1).`,"wa");
+  if(MASSA)w(`Lote grande (mais de ${MASSA_LIM} alvos): o log mostra só falhas, pulados e o progresso a cada ${MASSA_PASSO} alvos. A execução continua sempre um alvo por vez (serial 1): o pacote é enviado, concluído e só então segue para o próximo.`,"wa");
   const novoPb=tipo==="pacotes"&&!pbAtual();
   const pbx=tipo==="pacotes"?await garantirPlaybook("execução"):null;
   if(novoPb&&pbx)w(`Playbook gerado automaticamente e salvo: ${pbx.arquivo} (SHA-256 ${pbx.hash.slice(0,16)}…)`,"ok");
@@ -1118,7 +2189,7 @@ function gerarPlaybook(){
   return [
 "# =====================================================================",
 "# Sealix v"+VERSAO+" - playbook de correcao de pacotes (Ubuntu)",
-"# Gerado em "+new Date().toLocaleString("pt-BR")+" por "+(S.user?S.user.nome:"-"),
+"# Gerado em "+new Date().toLocaleString(LOC())+" por "+(S.user?S.user.nome:"-"),
 "#",
 "# SIMULA POR PADRAO. Para aplicar de verdade:  -e aplicar=sim",
 "#   ansible-playbook -i inventario.ini sealix-aplicar.yml",
@@ -1360,7 +2431,7 @@ PAGINAS.aneis=()=>topo("Anéis e alvos","Ordem segura: Laboratório → Piloto �
   <div class="card"><h3>Gerar planilha de alvos de exemplo</h3><p class="soft">Para testar o simulador em volume. Gera nomes fictícios (<span class="mono">srv-ubuntu-00001</span>…) e IPs da faixa privada <span class="mono">10.20.0.0/16</span>, no formato que o Sealix aceita.</p>
    <div class="row" style="align-items:end"><div><label>Quantidade de máquinas</label><input id="gQtd" type="number" min="1" max="${MAX_ALVOS}" value="8000" style="width:140px"></div><div><label>Começar no nº</label><input id="gIni" type="number" min="1" value="${proximoGerado()}" style="width:120px"></div>
    <button class="btn pri" id="gBaixar">Baixar planilha gerada</button><button class="btn" id="gAvulsa" ${trava("simular")}>Gerar direto na Avulsa</button></div></div>
-  <div class="note">Planilha: CSV com as colunas <span class="mono">nome,ip</span> (vírgula ou ponto e vírgula; aceita também <span class="mono">hostname</span>, <span class="mono">endereço ip</span>). Importar substitui os alvos do anel. Limite: ${MAX_ALVOS.toLocaleString("pt-BR")} alvos por anel. IP inválido e IP repetido são descartados com aviso.</div>`;
+  <div class="note">Planilha: CSV com as colunas <span class="mono">nome,ip</span> (vírgula ou ponto e vírgula; aceita também <span class="mono">hostname</span>, <span class="mono">endereço ip</span>). Importar substitui os alvos do anel. Limite: ${MAX_ALVOS.toLocaleString(LOC())} alvos por anel. IP inválido e IP repetido são descartados com aviso.</div>`;
 let buscaAlvo="";
 function linhasAlvos(a){const q=buscaAlvo.trim().toLowerCase();const f=a.hosts.map((h,i)=>({...h,i})).filter(h=>!q||h.nome.toLowerCase().includes(q)||h.ip.includes(q));
   return {html:f.slice(0,300).map(h=>`<tr><td>${h.i+1}</td><td>${esc(h.nome)}<br><small class="soft">${esc(depDe(h))}</small></td><td class="mono">${esc(h.ip)}</td></tr>`).join(""),n:f.length};}
@@ -1391,7 +2462,7 @@ function importarAlvos(anelId,txt,origem="planilha"){
   if(!hs.length)return rej("Nenhum IP válido na planilha.");
   const a=S.aneis.find(x=>x.id===anelId);a.hosts=hs;S.simOk={};salvar();anelEdit=a.id;buscaAlvo="";
   auditar("importacao","Planilha de IPs importada",`anel ${a.id}: ${hs.length} alvo(s) · ${origem}${inval?` · ${inval} IP(s) inválido(s) ignorado(s)`:""}${rep?` · ${rep} repetido(s)`:""}`);
-  toast(`${hs.length} alvo(s) importados para ${a.nome}.${hs.length>MASSA_LIM?" Execução em modo massivo.":""}`,"ok");return true;}
+  toast(`${hs.length} alvo(s) importados para ${a.nome}.${hs.length>MASSA_LIM?" Lote grande: log resumido; a execução continua um alvo por vez.":""}`,"ok");return true;}
 POS.aneis=()=>{
   $("#btnModeloHosts").onclick=()=>baixar("sealix-modelo-alvos-v"+VERSAO+".csv",modeloHosts(),"text/csv");
   document.querySelectorAll("[data-ver]").forEach(b=>b.onclick=()=>{anelEdit=b.dataset.ver;ir("aneis");$("#verAlvos").scrollIntoView({behavior:"smooth"});});
@@ -1525,7 +2596,7 @@ POS.relatorio=()=>{$("#btnGerar").onclick=()=>{
    <div style="border-bottom:4px solid var(--accent);padding-bottom:14px;margin-bottom:24px"><div style="font-weight:800;color:var(--accent);letter-spacing:2px">SEALIX</div>
    <h1 style="font-size:26px;margin:6px 0">${esc($("#rpTit").value)}</h1><div>${esc($("#rpOrg").value||"")}</div>
    <div style="color:#475569">Período: ${fmtD(datas[0])} a ${fmtD(datas[datas.length-1])} · Emitido em ${fmt(agora())} por ${esc(S.user.nome)}</div></div>
-   <table style="width:100%;border-collapse:collapse;margin-bottom:24px">${[["Máquinas atualizadas (com sucesso)",maq.toLocaleString("pt-BR")],["Falhas / puladas na aplicação",apl.reduce((t,e)=>t+e.falha+e.pulado,0).toLocaleString("pt-BR")],["CVEs corrigidas pelo plano",cves.size],["Pacotes atualizados",pk.size],["Tempo estimado de aplicação (Ansible, um alvo por vez)",durTxt(apl.reduce((t,e)=>t+(e.estimado||e.dur),0))],["Reversões aplicadas (máquinas)",rev.reduce((t,e)=>t+e.ok,0).toLocaleString("pt-BR")],["Scripts de deploy aplicados (máquinas)",dep.reduce((t,e)=>t+e.ok,0).toLocaleString("pt-BR")],["Execuções incluídas",ex.length]].map(([a,b])=>`<tr><td style="padding:10px;border:1px solid #dbe3ee">${a}</td><td style="padding:10px;border:1px solid #dbe3ee;font-weight:800;font-size:18px">${b}</td></tr>`).join("")}</table>
+   <table style="width:100%;border-collapse:collapse;margin-bottom:24px">${[["Máquinas atualizadas (com sucesso)",maq.toLocaleString(LOC())],["Falhas / puladas na aplicação",apl.reduce((t,e)=>t+e.falha+e.pulado,0).toLocaleString(LOC())],["CVEs corrigidas pelo plano",cves.size],["Pacotes atualizados",pk.size],["Tempo estimado de aplicação (Ansible, um alvo por vez)",durTxt(apl.reduce((t,e)=>t+(e.estimado||e.dur),0))],["Reversões aplicadas (máquinas)",rev.reduce((t,e)=>t+e.ok,0).toLocaleString(LOC())],["Scripts de deploy aplicados (máquinas)",dep.reduce((t,e)=>t+e.ok,0).toLocaleString(LOC())],["Execuções incluídas",ex.length]].map(([a,b])=>`<tr><td style="padding:10px;border:1px solid #dbe3ee">${a}</td><td style="padding:10px;border:1px solid #dbe3ee;font-weight:800;font-size:18px">${b}</td></tr>`).join("")}</table>
    <h2>Pacotes aplicados</h2><p>${[...pk].join(", ")||"—"}</p>
    <h2>Residuais (fora do plano)</h2><p>Ubuntu Pro (+esm): ${pro.length} · Protegidos pela aplicação: ${prot.length} · Sem correção publicada: ${sem.length}</p>
    <h2>Validação (contraprova)</h2><p>${ult&&ult.resolvidas?`Última reimportação do CSV do Defender (${fmt(ult.data)}): ${ult.resolvidas.length} CVE(s) deixaram de ser reportadas em relação ao CSV anterior.`:"Pendente: reexportar o CSV do Defender após a aplicação e importar no Sealix para comparar."}</p>
@@ -1544,7 +2615,7 @@ PAGINAS.calendario=()=>{
   let cel="";for(let i=0;i<pri;i++)cel+="<div style='visibility:hidden'></div>";
   for(let d=1;d<=dias;d++){const dt=new Date(y,m,d),iso=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
     cel+=`<div class="${dt.toDateString()===hoje?"today ":""}${S.cfg.proximoCiclo===iso?"mark ":""}${dEx.has(dt.toDateString())?"ex":""}" data-d="${iso}" ${trava("aplicar")} style="cursor:${pode("aplicar")?"pointer":"not-allowed"}">${d}${S.cfg.proximoCiclo===iso?"<br><span class=\"pc\">próximo ciclo</span>":""}${dEx.has(dt.toDateString())?"<br><small>aplicado</small>":""}${nDia[iso]?`<br><span class="nt" title="${nDia[iso]} anotação(ões)">📌 ${nDia[iso]}</span>`:""}</div>`;}
-  return topo("Calendário","Você define a data do próximo ciclo. Clique no dia.",`<button class="btn sm" id="calAnt">◀</button><b style="min-width:150px;text-align:center">${calMes.toLocaleDateString("pt-BR",{month:"long",year:"numeric"})}</b><button class="btn sm" id="calProx">▶</button>`)+
+  return topo("Calendário","Você define a data do próximo ciclo. Clique no dia.",`<button class="btn sm" id="calAnt">◀</button><b style="min-width:150px;text-align:center">${calMes.toLocaleDateString(LOC(),{month:"long",year:"numeric"})}</b><button class="btn sm" id="calProx">▶</button>`)+
   `<div class="card"><div class="cal">${["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"].map(d=>`<div class="h">${d}</div>`).join("")}${cel}</div>
   <p class="soft">Contorno colorido = próximo ciclo · traço verde = dia com aplicação · 📌 = dia com anotação.</p></div>`+cardNotas();
 };
@@ -1558,7 +2629,7 @@ PAGINAS.calendario=()=>{
    ===================================================================== */
 const MODO_REAL=false;
 const depDe=h=>h.dep||`Rede ${h.ip.split(".").slice(0,3).join(".")}.0/24`;
-const hhmmss=ms=>new Date(ms).toLocaleTimeString("pt-BR");
+const hhmmss=ms=>new Date(ms).toLocaleTimeString(LOC());
 const RAD={on:false,raf:0,cv:null,g:null,W:0,H:0,dpr:1,cam:{x:0,y:0,z:1},ptr:new Map(),pinch:0,moveu:false,
   deps:[],porDep:new Map(),hp:new Map(),R:400,maxRc:40,sig:"",pk:[],bursts:[],ev:[],estado:new Map(),ult:new Map(),fila:[],
   pausa:false,vel:1,sel:null,modo:"vivo",rep:null,clock:0,last:0,prox:0,fase:0,ciclo:0,exec:null,cor:{},hudT:0,ro:null};
@@ -1572,7 +2643,7 @@ function radarHosts(){const m=new Map();S.aneis.forEach(a=>a.hosts.forEach(h=>{i
 function radarLayout(){
   const hs=radarHosts(),g=new Map();hs.forEach(h=>{const d=depDe(h);if(!g.has(d))g.set(d,[]);g.get(d).push(h);});
   const RC=7.5;  // espaçamento entre máquinas (maior = IP legível ao dar zoom)
-  const deps=[...g.entries()].sort((a,b)=>a[0].localeCompare(b[0],"pt-BR")).map(([n,l])=>({n,l,rc:12+RC*Math.sqrt(l.length)}));
+  const deps=[...g.entries()].sort((a,b)=>a[0].localeCompare(b[0],LOC())).map(([n,l])=>({n,l,rc:12+RC*Math.sqrt(l.length)}));
   const ARC=Math.PI*5/3,soma=deps.reduce((s,d)=>s+2*d.rc+46,0);
   const R=Math.max(330,soma/ARC),k=ARC*R/Math.max(1,soma);let acc=-ARC/2;RAD.hp=new Map();RAD.porDep=new Map();
   deps.forEach(d=>{const w=(2*d.rc+46)/R*k;const a=acc+w/2;acc+=w;d.a=a;d.x=Math.cos(a)*R;d.y=Math.sin(a)*R;
@@ -1727,7 +2798,7 @@ function radarDesenhar(){
   txt(`${S.cfg.radar.srvNome} · ${S.cfg.radar.srvIp}:${S.cfg.radar.srvPorta}`,0,38+px(6),11,C.tx,"center",true);
   function noExt(e,t1,t2){g.beginPath();g.roundRect?g.roundRect(e.x-62,e.y-24,124,48,10):g.rect(e.x-62,e.y-24,124,48);g.fillStyle=C.sf;g.fill();g.strokeStyle=rgbaDe(C.so,.6);g.lineWidth=px(1.2);g.stroke();
     txt(t1,e.x,e.y-4,12,C.tx,"center",true,true);txt(t2,e.x,e.y+12,9.5,C.so,"center",false,true);}
-  function txt(s,x,y,sz,c,al,b,mundo){g.font=`${b?"700 ":""}${mundo?sz:px(sz)}px "Segoe UI",system-ui,sans-serif`;g.textAlign=al;g.textBaseline="middle";
+  function txt(s,x,y,sz,c,al,b,mundo){s=tr(s);g.font=`${b?"700 ":""}${mundo?sz:px(sz)}px "Segoe UI",system-ui,sans-serif`;g.textAlign=al;g.textBaseline="middle";
     if(!mundo){g.lineWidth=px(3);g.strokeStyle=rgbaDe(C.sf,.85);g.strokeText(s,x,y);}g.fillStyle=c;g.fillText(s,x,y);}
 }
 function radarClique(w){
@@ -1762,7 +2833,7 @@ function radarHud(forca){
     sb.innerHTML=`<div class="row" style="justify-content:space-between"><h4 style="margin:0">Máquina</h4><button class="btn sm" id="radX">✕</button></div>
      <dl style="display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:8px 0"><dt class="soft">Nome</dt><dd>${esc(p.h.nome)}</dd><dt class="soft">IP</dt><dd class="mono">${esc(p.h.ip)}</dd><dt class="soft">Departamento</dt><dd>${esc(p.d.n)}</dd><dt class="soft">Anel</dt><dd>${esc(p.h.anel)}</dd>
      <dt class="soft">Estado</dt><dd class="r-${st==="ok"?"ok":st==="falha"?"falha":st?"pulado":"pend"}"><b>${st?st.toUpperCase():"AGUARDANDO"}</b></dd></dl>
-     ${e?`<h4>Último percurso</h4><dl style="display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0"><dt class="soft">Disparo</dt><dd class="mono">${new Date(e.tDisp).toLocaleString("pt-BR")}</dd><dt class="soft">Saída</dt><dd class="mono">${hhmmss(e.tSaida)}</dd><dt class="soft">Chegada</dt><dd class="mono">${e.res==="pulado"||e.res==="excluído"?"não chegou":hhmmss(e.tCheg)}</dd><dt class="soft">Pacotes</dt><dd class="mono">${esc(e.pk.join(", ")||"-")}</dd><dt class="soft">Rota</dt><dd class="mono">${esc(r.srvIp)} → ${r.fwIp?esc(r.fwIp)+":"+r.fwPorta+" → ":""}${esc(p.h.ip)}:22</dd></dl>${e.est?`<p class="soft">Horários estimados (Ansible, um alvo por vez).</p>`:e.sim?`<p class="soft">Percurso simulado.</p>`:""}<p class="soft">O percurso repete a cada 4,5 s enquanto a máquina estiver selecionada.</p>`:`<p class="soft">Ainda sem percurso registrado.</p>`}`;}
+     ${e?`<h4>Último percurso</h4><dl style="display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0"><dt class="soft">Disparo</dt><dd class="mono">${new Date(e.tDisp).toLocaleString(LOC())}</dd><dt class="soft">Saída</dt><dd class="mono">${hhmmss(e.tSaida)}</dd><dt class="soft">Chegada</dt><dd class="mono">${e.res==="pulado"||e.res==="excluído"?"não chegou":hhmmss(e.tCheg)}</dd><dt class="soft">Pacotes</dt><dd class="mono">${esc(e.pk.join(", ")||"-")}</dd><dt class="soft">Rota</dt><dd class="mono">${esc(r.srvIp)} → ${r.fwIp?esc(r.fwIp)+":"+r.fwPorta+" → ":""}${esc(p.h.ip)}:22</dd></dl>${e.est?`<p class="soft">Horários estimados (Ansible, um alvo por vez).</p>`:e.sim?`<p class="soft">Percurso simulado.</p>`:""}<p class="soft">O percurso repete a cada 4,5 s enquanto a máquina estiver selecionada.</p>`:`<p class="soft">Ainda sem percurso registrado.</p>`}`;}
   else if(s.tipo==="dep"){const dp=RAD.porDep.get(s.n);if(!dp){RAD.sel=null;return;}const cc=radarContagem(dp.l.map(h=>h.ip));
     sb.innerHTML=`<div class="row" style="justify-content:space-between"><h4 style="margin:0">Departamento</h4><button class="btn sm" id="radX">✕</button></div><h3 style="margin:8px 0">${esc(dp.n)}</h3><p>${dp.l.length} máquina(s)</p>
      <div class="rad-cont"><div><b class="r-ok">${cc.ok}</b>ok</div><div><b class="r-falha">${cc.falha}</b>falha</div><div><b class="r-pulado">${cc.pulado}</b>pulado</div><div><b class="r-pend">${cc.pend}</b>aguardando</div></div>
@@ -1820,8 +2891,8 @@ async function guiaMostrar(i){
   if(p.pag&&paginaAtual!==p.pag){ir(p.pag);await sleep(p.pag==="radar"?800:350);if(tok!==GUIA.tok)return;}
   let el=p.sel?document.querySelector(p.sel):null;if(el&&!el.getClientRects().length)el=null;
   if(el){el.scrollIntoView({block:"center",behavior:reduz()?"auto":"smooth"});await sleep(reduz()?0:300);if(tok!==GUIA.tok)return;}
-  $("#gTit").textContent=p.t;$("#gTxt").textContent=p.x;$("#gCont").textContent=`${GUIA.i+1} de ${GUIA_PASSOS.length}`;$("#gBar").style.width=((GUIA.i+1)/GUIA_PASSOS.length*100)+"%";
-  $("#gVolta").disabled=GUIA.i===0;$("#gProx").textContent=GUIA.i>=GUIA_PASSOS.length-1?"Concluir":"Próximo";
+  $("#gTit").textContent=tr(p.t);$("#gTxt").textContent=tr(p.x);$("#gCont").textContent=tr(`${GUIA.i+1} de ${GUIA_PASSOS.length}`);$("#gBar").style.width=((GUIA.i+1)/GUIA_PASSOS.length*100)+"%";
+  $("#gVolta").disabled=GUIA.i===0;$("#gProx").textContent=tr(GUIA.i>=GUIA_PASSOS.length-1?"Concluir":"Próximo");
   const sp=$("#gSpot"),c=$("#gCard"),r=el?el.getBoundingClientRect():null,iw=innerWidth,ih=innerHeight,cw=Math.min(360,iw-24),ch=c.offsetHeight;
   if(r)sp.style.cssText=`left:${r.left-6}px;top:${r.top-6}px;width:${r.width+12}px;height:${r.height+12}px`;else sp.style.cssText=`left:${iw/2}px;top:${ih/2}px;width:0;height:0;border-color:transparent`;
   const cl=(v,a,b)=>Math.max(a,Math.min(b,v));let x,y;
@@ -1887,7 +2958,7 @@ POS.calendario=()=>{
     const [yy,mm]=data.split("-");calMes=new Date(+yy,+mm-1,1);toast("Anotação salva para "+fmtDia(data)+".","ok");ir("calendario");};
   document.querySelectorAll("[data-nf]").forEach(b=>b.onclick=()=>{notaFiltro=b.dataset.nf;ir("calendario");setTimeout(()=>$("#cardNotas")&&$("#cardNotas").scrollIntoView({block:"start"}),0);});
   document.querySelectorAll("[data-ndel]").forEach(b=>{if(b.dataset.trava)return;b.onclick=()=>{const n=notas().find(x=>x.id===b.dataset.ndel);if(!n||!podeApagarNota(n))return;
-    if(!confirm("Apagar esta anotação?"))return;S.notas=notas().filter(x=>x!==n);salvar();auditar("notas","Anotação apagada",`${fmtDia(n.data)} · ${n.texto.slice(0,60)} (autor: ${n.autor})`);toast("Anotação apagada.","ok");ir("calendario");};});
+    if(!confirm(tr("Apagar esta anotação?")))return;S.notas=notas().filter(x=>x!==n);salvar();auditar("notas","Anotação apagada",`${fmtDia(n.data)} · ${n.texto.slice(0,60)} (autor: ${n.autor})`);toast("Anotação apagada.","ok");ir("calendario");};});
 $("#calAnt").onclick=()=>{calMes.setMonth(calMes.getMonth()-1);ir("calendario");};$("#calProx").onclick=()=>{calMes.setMonth(calMes.getMonth()+1);ir("calendario");};
   document.querySelectorAll(".cal [data-d]").forEach(c=>c.onclick=()=>{if(!pode("aplicar"))return;S.cfg.proximoCiclo=S.cfg.proximoCiclo===c.dataset.d?"":c.dataset.d;salvar();toast(S.cfg.proximoCiclo?`Próximo ciclo: ${fmtD(c.dataset.d+"T00:00")}`:"Data removida.","ok");ir("calendario");});};
 
@@ -1959,7 +3030,8 @@ PAGINAS.docs=()=>topo("Documentação","Requisitos, fluxo, customização e limi
   <li>Login e credenciais (Admin Global, Administrador, Operador, Auditor) são locais ao navegador; não há autenticação real ainda.</li>
   <li>A gravação do playbook em <span class="mono">/opt/sealix</span> é simulada nesta versão; o conteúdo pode ser baixado e copiado para o servidor.</li>
   <li>Dados ficam no armazenamento local deste navegador; limpar o navegador apaga tudo.</li></ul></div>
- <div class="card"><h2>Roadmap</h2><ul class="steps"><li>Servidor (API + autenticação) executando o Ansible de verdade a partir da interface.</li><li>Coleta automática pela API do Defender (sem exportar CSV à mão).</li><li>Resolução pela base oficial estruturada da Canonical (OSV/JSON) no servidor.</li><li>Idioma inglês.</li><li>Pacote .exe portable para demonstração.</li></ul></div>
+ <div class="card"><h2>Roadmap</h2><ul class="steps"><li>Servidor (API + autenticação) executando o Ansible de verdade a partir da interface.</li><li>Coleta automática pela API do Defender (sem exportar CSV à mão).</li><li>Resolução pela base oficial estruturada da Canonical (OSV/JSON) no servidor.</li><li>Mais idiomas (por exemplo, espanhol).</li><li>Princípio de projeto: aplicar sempre um dispositivo por vez, nunca em paralelo nem em massa. O Sealix envia o pacote, espera concluir e só então segue para o próximo, para não sobrecarregar a rede. Evolução prevista: pausa, retomada e janela de execução.</li>
+<li>Pacote .exe portable para demonstração.</li></ul></div>
  <div class="card soft">Desenvolvido por William Santos (KaLeK) · Sealix v${VERSAO} · Licença MIT com cláusula de atribuição (arquivo LICENSE).</div>`;
 
 /* ---------- KIT ---------- */
@@ -1982,7 +3054,7 @@ const AUD_CAT={acesso:"Acesso",importacao:"Importação",cruzamento:"Cruzamento"
 let audF={u:"",c:"",r:"",q:"",de:"",ate:""};
 function audFiltrados(){const de=audF.de?new Date(audF.de+"T00:00:00"):null,ate=audF.ate?new Date(audF.ate+"T23:59:59"):null,q=audF.q.trim().toLowerCase();
   return AUD.filter(e=>(!audF.u||e.usuario===audF.u)&&(!audF.c||e.cat===audF.c)&&(!audF.r||e.res===audF.r)&&(!de||new Date(e.ts)>=de)&&(!ate||new Date(e.ts)<=ate)&&(!q||(e.acao+" "+e.det).toLowerCase().includes(q))).reverse();}
-const fmtS=d=>new Date(d).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+const fmtS=d=>new Date(d).toLocaleString(LOC(),{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});
 const RES_CL={ok:"st-corrigivel",parcial:"st-naoresolvido",falha:"s-Crítica",negado:"s-Crítica",recusado:"st-naoresolvido"};
 function audLinhas(){const f=audFiltrados();return {n:f.length,html:f.slice(0,300).map(e=>`<tr><td class="mono soft">${e.n}</td><td class="mono" style="white-space:nowrap">${fmtS(e.ts)}</td><td><b>${esc(e.usuario)}</b><div class="soft" style="font-size:.8rem">${esc(e.perfil)}</div></td><td>${AUD_CAT[e.cat]||esc(e.cat)}</td><td><b>${esc(e.acao)}</b><div class="soft mono" style="font-size:.78rem;word-break:break-word">${esc(e.det)}</div></td><td><span class="pill ${RES_CL[e.res]||""}">${esc(e.res)}</span></td></tr>`).join("")};}
 PAGINAS.auditoria=()=>{
@@ -1990,7 +3062,7 @@ PAGINAS.auditoria=()=>{
   const usuarios=[...new Set(AUD.map(e=>e.usuario))].sort();const r=audLinhas();
   return topo("Auditoria","Quem fez o quê e quando. Registro somente de acréscimo, encadeado por SHA-256. Visível apenas para o Admin Global.",
    `<button class="btn" id="audVer">Verificar integridade</button><button class="btn" id="audCsv">Exportar CSV (filtro)</button><button class="btn" id="audJson">Exportar completo (.json)</button>`)+
-  `<div class="grid g4"><div class="card kpi"><div class="l">Eventos registrados</div><div class="v">${AUD.length.toLocaleString("pt-BR")}</div></div>
+  `<div class="grid g4"><div class="card kpi"><div class="l">Eventos registrados</div><div class="v">${AUD.length.toLocaleString(LOC())}</div></div>
    <div class="card kpi"><div class="l">Logins hoje</div><div class="v">${h.filter(e=>e.acao==="Login").length}</div></div>
    <div class="card kpi" style="--c:var(--ok)"><div class="l">Aplicações hoje</div><div class="v">${h.filter(e=>e.acao==="Aplicação concluída").length}</div></div>
    <div class="card kpi" style="--c:var(--crit)"><div class="l">Negados / recusados hoje</div><div class="v">${h.filter(e=>e.res==="negado"||e.res==="recusado").length}</div></div></div>
@@ -2001,17 +3073,17 @@ PAGINAS.auditoria=()=>{
    <div><label>Resultado</label><select id="afR" style="width:100%"><option value="">Todos</option>${["ok","parcial","falha","negado","recusado"].map(k=>`<option ${audF.r===k?"selected":""}>${k}</option>`).join("")}</select></div>
    <div><label>De</label><input id="afDe" type="date" value="${audF.de}" style="width:100%"></div><div><label>Até</label><input id="afAte" type="date" value="${audF.ate}" style="width:100%"></div>
    <div><label>Buscar (ação, anel, pacote, IP, arquivo)</label><input id="afQ" value="${esc(audF.q)}" placeholder="ex.: lote1, openssl, Login" style="width:100%"></div></div>
-   <div class="row" style="margin-top:10px"><button class="btn sm" id="afLimpa">Limpar filtros</button><span class="soft" id="audInfo">${r.n>300?`Mostrando os 300 mais recentes de ${r.n.toLocaleString("pt-BR")} eventos filtrados. Use o filtro ou exporte o CSV.`:`${r.n} evento(s).`}</span></div></div>
+   <div class="row" style="margin-top:10px"><button class="btn sm" id="afLimpa">Limpar filtros</button><span class="soft" id="audInfo">${r.n>300?`Mostrando os 300 mais recentes de ${r.n.toLocaleString(LOC())} eventos filtrados. Use o filtro ou exporte o CSV.`:`${r.n} evento(s).`}</span></div></div>
   <div class="card"><div class="tbl-wrap" style="max-height:560px"><table><thead><tr><th>#</th><th>Data e hora</th><th>Usuário</th><th>Categoria</th><th>Ação e detalhe</th><th>Resultado</th></tr></thead><tbody id="audTb">${r.html}</tbody></table></div>
   <p class="soft">No simulador a auditoria fica no navegador. No servidor (roadmap), cada evento também grava o IP de origem e vai para <span class="mono">/opt/sealix/logs/auditoria.jsonl</span>, só acréscimo.</p></div>`;
 };
 POS.auditoria=()=>{
-  const at=()=>{const r=audLinhas();$("#audTb").innerHTML=r.html;$("#audInfo").textContent=r.n>300?`Mostrando os 300 mais recentes de ${r.n.toLocaleString("pt-BR")} eventos filtrados. Use o filtro ou exporte o CSV.`:`${r.n} evento(s).`;};
+  const at=()=>{const r=audLinhas();$("#audTb").innerHTML=r.html;$("#audInfo").textContent=r.n>300?`Mostrando os 300 mais recentes de ${r.n.toLocaleString(LOC())} eventos filtrados. Use o filtro ou exporte o CSV.`:`${r.n} evento(s).`;};
   [["afU","u"],["afC","c"],["afR","r"],["afDe","de"],["afAte","ate"]].forEach(([id,k])=>$("#"+id).onchange=e=>{audF[k]=e.target.value;at();});
   $("#afQ").oninput=e=>{audF.q=e.target.value;at();};
   $("#afLimpa").onclick=()=>{audF={u:"",c:"",r:"",q:"",de:"",ate:""};ir("auditoria");};
   $("#audVer").onclick=async()=>{const st=$("#audSt");st.className="note";st.textContent="Verificando a cadeia…";const v=await verificarAud();
-    st.className=v.ok?"note":"note warn";st.innerHTML=v.ok?`<b>Cadeia íntegra.</b> ${v.total.toLocaleString("pt-BR")} evento(s) conferido(s) por SHA-256. Nenhum evento foi alterado ou removido.`:`<b>Cadeia quebrada no evento #${v.n}:</b> ${esc(v.motivo)}.`;
+    st.className=v.ok?"note":"note warn";st.innerHTML=v.ok?`<b>Cadeia íntegra.</b> ${v.total.toLocaleString(LOC())} evento(s) conferido(s) por SHA-256. Nenhum evento foi alterado ou removido.`:`<b>Cadeia quebrada no evento #${v.n}:</b> ${esc(v.motivo)}.`;
     auditar("relatorio","Integridade da auditoria verificada",v.ok?`${v.total} evento(s) íntegros`:`quebra no evento #${v.n}`,v.ok?"ok":"falha");};
   const linhaCsv=e=>[e.n,fmtS(e.ts),e.usuario,e.perfil,AUD_CAT[e.cat]||e.cat,e.acao,e.det,e.res,e.sessao,e.hash].map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",");
   $("#audCsv").onclick=async()=>{await audFila;const f=audFiltrados();auditar("relatorio","Auditoria exportada (CSV)",`${f.length} evento(s)`);
@@ -2067,8 +3139,8 @@ POS.config=()=>{
     S.cves.forEach(c=>{if(c.status==="protegido"&&!protegidos().includes(c.pacote))c.status=c.versao?"corrigivel":"naoresolvido";classificar(c);});S.simOk={};salvar();auditar("config","Configurações salvas",`release ${S.cfg.release} · inatividade ${S.cfg.inatividade} min · protegidos: ${protegidos().join(" ")}`);toast("Configurações salvas.","ok");};
   $("#cExp").onclick=()=>auditar("config","Backup exportado","dados do navegador (.json)")&&baixar("sealix-backup-v"+VERSAO+".json",JSON.stringify(S,null,2),"application/json");
   $("#cImp").onclick=()=>{const f=document.createElement("input");f.type="file";f.accept=".json";f.onchange=async()=>{try{const o=JSON.parse(await f.files[0].text());if(!o.aneis||!o.cfg)throw 0;const u=S.user;S=Object.assign(estadoInicial(),o,{user:u});salvar();auditar("config","Backup restaurado",f.files[0].name);toast("Backup restaurado.","ok");ir("painel");}catch(e){toast("Arquivo de backup inválido.","err");}};f.click();};
-  $("#cDemo").onclick=()=>{if(!confirm("Substituir os dados atuais pelos dados de demonstração?"))return;const u=S.user;S=gerarDemo();S.user=u;salvar();auditar("config","Dados de demonstração recarregados","substituiu os dados atuais");toast("Dados de demonstração recarregados.","ok");ir("painel");};
-  $("#cZerar").onclick=()=>{const t=prompt('Isso apaga CVEs, anéis, histórico e scripts deste navegador. Digite APAGAR para confirmar.');if(t!=="APAGAR")return;const u=S.user;S=estadoInicial();S.aneis.forEach(a=>a.hosts=[]);S.user=u;S.usuarios=[{nome:u.nome,email:"admin@example.com",perfil:u.perfil,ativo:true}];salvar();auditar("config","Começar do zero","apagou CVEs, anéis, histórico e scripts (a auditoria é mantida)");toast("Dados apagados. Começando do zero.","ok");ir("painel");};
+  $("#cDemo").onclick=()=>{if(!confirm(tr("Substituir os dados atuais pelos dados de demonstração?")))return;const u=S.user;S=gerarDemo();S.user=u;salvar();auditar("config","Dados de demonstração recarregados","substituiu os dados atuais");toast("Dados de demonstração recarregados.","ok");ir("painel");};
+  $("#cZerar").onclick=()=>{const t=prompt(tr('Isso apaga CVEs, anéis, histórico e scripts deste navegador. Digite APAGAR para confirmar.'));if(!/^(APAGAR|DELETE)$/.test((t||"").trim()))return;const u=S.user;S=estadoInicial();S.aneis.forEach(a=>a.hosts=[]);S.user=u;S.usuarios=[{nome:u.nome,email:"admin@example.com",perfil:u.perfil,ativo:true}];salvar();auditar("config","Começar do zero","apagou CVEs, anéis, histórico e scripts (a auditoria é mantida)");toast("Dados apagados. Começando do zero.","ok");ir("painel");};
 };
 
 /* ---------- PERFIL ---------- */
@@ -2098,6 +3170,7 @@ PAGINAS.perfil=()=>{
     <p class="soft">Perfil de acesso: <b>${P.n}</b> (escolhido no login). Tema, cor e avatar são salvos na hora.</p>
   </div>
   <div class="card"><h3>Preferências do sistema</h3><div class="row" style="gap:14px;flex-wrap:wrap;align-items:flex-end"><div><label>Visão padrão do radar</label><select id="pRadar"><option value="ip" ${(u.radarVisao||"ip")==="ip"?"selected":""}>Por IP</option><option value="dep" ${u.radarVisao==="dep"?"selected":""}>Por departamento</option></select></div>
+   <div><label>Idioma / Language</label><select id="pIdioma" data-i18n="no"><option value="pt">Português (Brasil)</option><option value="en">English</option></select></div>
    <label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" id="pGuia" ${u.guia!==false?"checked":""}> Guia animado ao entrar</label><button class="btn" data-ir="guia">Abrir o guia</button></div></div>
   <div class="card"><h3>Seus acessos · ${P.n} (${P.lv})</h3><ul class="acessos" style="list-style:none;padding:0;margin:0">${Object.entries(TRAVA_TXT).map(([k,n])=>`<li>${pode(k)?'<span class="pill st-corrigivel">liberado</span>':`<span class="pill s-Crítica" style="display:inline-flex;gap:4px;align-items:center">${CADEADO} sem acesso</span>`}<span>${n[0].toUpperCase()+n.slice(1)}</span></li>`).join("")}<li><span class="pill st-corrigivel">liberado</span><span>Ver painéis, histórico, relatórios e documentação</span></li></ul>
    <p class="soft">Precisa de mais acesso? Peça ao Admin Global (menu Usuários e permissões).</p></div>`;
@@ -2108,6 +3181,7 @@ POS.perfil=()=>{
   document.querySelectorAll(".chip").forEach(o=>{o.onclick=()=>{S.user.cor=o.dataset.c;aplicarCor();gravar("","cor "+S.user.cor);ir("perfil");};o.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();o.click();}};});
   document.querySelectorAll(".mold-opt").forEach(o=>o.onclick=()=>{S.user.moldura=o.dataset.m;gravar("","moldura "+S.user.moldura);ir("perfil");});
   document.querySelectorAll(".av-opt").forEach(o=>{o.onclick=()=>{S.user.avatar=o.dataset.a;S.user.avatarEscolhido=true;gravar("","avatar "+S.user.avatar);ir("perfil");};o.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();o.click();}};});
+  $("#pIdioma").value=LANG;$("#pIdioma").onchange=e=>setIdioma(e.target.value);
   $("#pRadar").onchange=e=>{S.user.radarVisao=e.target.value;gravar("Visão padrão do radar salva.","radar "+S.user.radarVisao);};
   $("#pGuia").onchange=e=>{S.user.guia=e.target.checked;if(e.target.checked)S.user.guiaVisto=false;gravar("Guia "+(S.user.guia?"ligado":"desligado")+".","guia "+S.user.guia);};
   $("#pSalvar").onclick=()=>{const n=$("#pNome").value.trim();if(!n)return toast("Informe um nome.","err");const a=S.user.nome;S.user.nome=n;gravar("Nome salvo.",`nome: ${a} → ${n}`);ir("perfil");};
@@ -2121,6 +3195,7 @@ try{aplicarTema(localStorage.getItem("sealix.tema")||"claro");}catch(e){aplicarT
 if(S.user&&!PERFIS[S.user.perfil])S.user.perfil="operador";
 if(S.user){$("#lgNome").value=S.user.nome;perfilEscolhido=S.user.perfil;}
 montarLogin();
+idiomaAplicar();i18nLigar();
 if(!AUD.length&&S.demo)semearAuditoriaDemo();
 if(S.user&&S.user.desde){sessaoId=S.user.sessao||"-";auditar("acesso","Sessão retomada","recarregou a página");entrar();}else hexIniciar();
 </script>

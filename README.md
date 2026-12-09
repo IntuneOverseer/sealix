@@ -25,7 +25,7 @@ O Sealix pega o CSV de vulnerabilidades que a sua ferramenta de segurança expor
 
 **Exclusivo para Ubuntu**, mas as correções são aplicadas por script. Isso permite adaptar o mesmo fluxo para outra distribuição trocando o script da plataforma (veja o [roadmap](#roadmap)).
 
-> Esta versão (v0.2.7) é o **simulador**: roda em um único arquivo `index.html`. Os dados são fictícios (CVE-2099-*, IPs da faixa de documentação RFC 5737, e-mails @example.com). A versão com servidor, executando Ansible de verdade, ainda é um plano (veja o roadmap).
+> Esta versão (v0.2.8) é o **simulador**: roda em um único arquivo `index.html`. Os dados são fictícios (CVE-2099-*, IPs da faixa de documentação RFC 5737, e-mails @example.com). A versão com servidor, executando Ansible de verdade, ainda é um plano (veja o roadmap).
 
 ### Imagens
 
@@ -33,7 +33,7 @@ O Sealix pega o CSV de vulnerabilidades que a sua ferramenta de segurança expor
 |---|---|
 | ![Login](docs/img/01-login.png) **Login com perfis** | ![Painel](docs/img/02-painel.png) **Painel** |
 | ![Radar](docs/img/03-radar-ip.png) **Radar na visão por IP** | ![Zoom](docs/img/04-radar-zoom-ip.png) **Zoom em um departamento** |
-| ![Tema vermelho e branco](docs/img/05-radar-vermelho-branco.png) **Tema vermelho e branco** | |
+| ![Tema vermelho e branco](docs/img/05-radar-vermelho-branco.png) **Tema vermelho e branco** | ![Painel em inglês](docs/img/06-painel-en.png) **Painel em inglês (idioma automático)** |
 
 ### Recursos
 
@@ -45,6 +45,8 @@ O Sealix pega o CSV de vulnerabilidades que a sua ferramenta de segurança expor
 - **Auditoria** com cadeia de hashes SHA-256 (detecta evento removido ou alterado).
 - **Perfis e permissões**: global, admin, operador e auditor, com bloqueios por ação.
 - **Guia animado** (21 passos) que pode ser ligado ou desligado.
+- **Dois idiomas (PT-BR e EN)**: o Sealix detecta o idioma do navegador (português abre em português, qualquer outro abre em inglês) e há um seletor PT/EN no login, no menu lateral e em Meu perfil. A escolha fica salva.
+- **Um dispositivo por vez**: a aplicação sempre envia o pacote a uma máquina, espera concluir e só então segue para a próxima. Nunca em paralelo nem em massa, para não sobrecarregar a rede.
 - Calendário com notas e lembretes, relatório executivo, 8 temas (claro por padrão), avatares.
 
 ### Como usar
@@ -71,6 +73,8 @@ Itens abaixo são **ideias possíveis e planejadas. Nada disto existe ainda no c
 - **Detecção de invasão e comportamento fora do normal**: por exemplo, máquina que muda de padrão depois do pacote, novos processos ou portas, falhas repetidas, alterações fora da janela de manutenção. Ficaria ligada à auditoria e ao radar.
 - **Outras distribuições**: como a aplicação é feita por script, dá para criar um script de plataforma para cada ambiente (Debian, RHEL e derivados etc.) mantendo o mesmo fluxo de anéis.
 - **Versão com servidor**: playbooks Ansible reais, auditoria em arquivo e eventos reais alimentando o radar.
+- **Execução serial com controle**: pausa, retomada e janela de execução, mantendo sempre um dispositivo por vez.
+- **Mais idiomas** (por exemplo, espanhol).
 
 ### Estrutura do repositório
 
@@ -91,7 +95,7 @@ Sealix takes the vulnerability CSV exported by your security tooling (for exampl
 
 **Ubuntu only**, but fixes are applied through scripts, so the same flow can be adapted to other distributions by swapping the platform script (see the [roadmap](#roadmap-1)).
 
-> This version (v0.2.7) is the **simulator**: a single `index.html` file. All data is fictional (CVE-2099-*, RFC 5737 documentation IPs, @example.com). The server version that runs real Ansible is a plan, not yet built.
+> This version (v0.2.8) is the **simulator**: a single `index.html` file. All data is fictional (CVE-2099-*, RFC 5737 documentation IPs, @example.com). The server version that runs real Ansible is a plan, not yet built.
 
 ### Features
 
@@ -102,6 +106,8 @@ Sealix takes the vulnerability CSV exported by your security tooling (for exampl
 - Correction scripts and a deployment kit.
 - Audit log with a SHA-256 hash chain (detects removed or altered events).
 - Profiles and permissions: global, admin, operator, auditor.
+- **Two languages (PT-BR and EN)**: Sealix detects the browser language (Portuguese opens in Portuguese, anything else opens in English) and has a PT/EN switch on the login, in the sidebar and in My profile. The choice is saved.
+- **One device at a time**: applying always sends the package to one machine, waits for it to finish and only then moves to the next. Never in parallel or in bulk, so the network is not overloaded.
 - Animated guided tour (21 steps, can be turned off), calendar with notes, executive report, 8 themes, avatars.
 
 ### Use by any company, and credits
@@ -120,6 +126,8 @@ These are **possible, planned ideas. None of this exists in the code yet**:
 - **Intrusion and abnormal-behavior detection**: for example a host that changes behavior after a package, new processes or ports, repeated failures, changes outside the maintenance window.
 - **Other distributions**: because fixes run through scripts, a platform script per environment (Debian, RHEL-family, etc.) can reuse the same ring flow.
 - **Server version**: real Ansible playbooks, file-based audit log, real events feeding the radar.
+- **Controlled serial execution**: pause, resume and execution window, always one device at a time.
+- **More languages** (for example, Spanish).
 
 ---
 
