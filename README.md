@@ -1,0 +1,126 @@
+<div align="center">
+
+# 🛡️ Sealix
+
+**Correção de vulnerabilidades em Linux por anéis — CSV de CVEs × Canonical, com radar da rede em tempo real.**
+*Ring-based Linux vulnerability remediation — CVE CSV × Canonical, with a live network radar.*
+
+## 👉 [ABRIR O SIMULADOR ONLINE / OPEN THE LIVE SIMULATOR](https://intuneoverseer.github.io/sealix/) 👈
+
+`https://intuneoverseer.github.io/sealix/`
+
+Roda inteiro no navegador, sem instalar nada, com dados fictícios. · *Runs entirely in your browser, nothing to install, fictional data.*
+
+![Radar da rede](docs/img/03-radar-ip.png)
+
+</div>
+
+---
+
+## Português (BR)
+
+### O que é
+
+O Sealix pega o CSV de vulnerabilidades que a sua ferramenta de segurança exporta (exemplo: Microsoft Defender), cruza as CVEs com os avisos de segurança da Canonical (Ubuntu), monta um plano de correção e aplica por **anéis** (lote 1, lote 2, produção…), do grupo piloto até o parque inteiro. Tudo fica registrado numa trilha de auditoria.
+
+**Exclusivo para Ubuntu**, mas as correções são aplicadas por script. Isso permite adaptar o mesmo fluxo para outra distribuição trocando o script da plataforma (veja o [roadmap](#roadmap)).
+
+> Esta versão (v0.2.7) é o **simulador**: roda em um único arquivo `index.html`. Os dados são fictícios (CVE-2099-*, IPs da faixa de documentação RFC 5737, e-mails @example.com). A versão com servidor, executando Ansible de verdade, ainda é um plano (veja o roadmap).
+
+### Imagens
+
+| | |
+|---|---|
+| ![Login](docs/img/01-login.png) **Login com perfis** | ![Painel](docs/img/02-painel.png) **Painel** |
+| ![Radar](docs/img/03-radar-ip.png) **Radar na visão por IP** | ![Zoom](docs/img/04-radar-zoom-ip.png) **Zoom em um departamento** |
+| ![Tema vermelho e branco](docs/img/05-radar-vermelho-branco.png) **Tema vermelho e branco** | |
+
+### Recursos
+
+- **Importar CSV** de CVEs e dos **IPs das máquinas alvo**, com departamento opcional.
+- **Cruzamento com a Canonical** e plano de correção.
+- **Anéis e alvos**: cada anel tem seus IPs; simular e aplicar por anel; reverter.
+- **Radar da rede** animado: servidor Sealix no centro, firewall/proxy (se cadastrado), Canonical, Defender e as máquinas por departamento. Visão **por IP** (mostra o IP da máquina que acabou de receber o pacote) ou **por departamento**. Busca por IP ou nome, zoom, tela cheia, exportação CSV.
+- **Scripts de correção** e kit de implantação.
+- **Auditoria** com cadeia de hashes SHA-256 (detecta evento removido ou alterado).
+- **Perfis e permissões**: global, admin, operador e auditor, com bloqueios por ação.
+- **Guia animado** (21 passos) que pode ser ligado ou desligado.
+- Calendário com notas e lembretes, relatório executivo, 8 temas (claro por padrão), avatares.
+
+### Como usar
+
+1. Abra o [simulador online](https://intuneoverseer.github.io/sealix/), ou baixe o `index.html` e abra no navegador.
+2. Entre com um nome e escolha um perfil (o simulador não tem senha real).
+3. Siga o **Guia animado** no menu Ajuda.
+
+### Uso por qualquer empresa e créditos
+
+Qualquer empresa pode usar, alterar e redistribuir o Sealix, inclusive comercialmente, sob a licença **MIT com cláusula de atribuição** (arquivo [`LICENSE`](LICENSE)):
+
+- Mantenha o aviso de copyright e o texto da licença.
+- Mantenha o crédito **"Desenvolvido por William Santos (KaLeK)"** visível dentro do sistema (menu lateral, login ou Documentação).
+- Você **pode** trocar o nome do produto, o logo e as cores, e **pode acrescentar** os seus próprios créditos e o nome da sua empresa ao lado.
+
+A cláusula de atribuição é uma condição adicional à MIT original, então o GitHub pode não classificar a licença como "MIT" pura.
+
+### Roadmap
+
+Itens abaixo são **ideias possíveis e planejadas. Nada disto existe ainda no código**:
+
+- **Login com MFA** (TOTP ou provedor de identidade da empresa) na versão com servidor.
+- **Detecção de invasão e comportamento fora do normal**: por exemplo, máquina que muda de padrão depois do pacote, novos processos ou portas, falhas repetidas, alterações fora da janela de manutenção. Ficaria ligada à auditoria e ao radar.
+- **Outras distribuições**: como a aplicação é feita por script, dá para criar um script de plataforma para cada ambiente (Debian, RHEL e derivados etc.) mantendo o mesmo fluxo de anéis.
+- **Versão com servidor**: playbooks Ansible reais, auditoria em arquivo e eventos reais alimentando o radar.
+
+### Estrutura do repositório
+
+```
+index.html        simulador (arquivo único)
+LICENSE           MIT com cláusula de atribuição
+CHANGELOG.md      notas de versão (pt-BR e inglês)
+docs/img/         imagens
+```
+
+---
+
+## English
+
+### What it is
+
+Sealix takes the vulnerability CSV exported by your security tooling (for example Microsoft Defender), cross-checks the CVEs against Canonical's Ubuntu security notices, builds a remediation plan and applies it by **rings** (pilot first, then wider groups, then everything), with a full audit trail.
+
+**Ubuntu only**, but fixes are applied through scripts, so the same flow can be adapted to other distributions by swapping the platform script (see the [roadmap](#roadmap-1)).
+
+> This version (v0.2.7) is the **simulator**: a single `index.html` file. All data is fictional (CVE-2099-*, RFC 5737 documentation IPs, @example.com). The server version that runs real Ansible is a plan, not yet built.
+
+### Features
+
+- CSV import for CVEs and **target machine IPs**, with optional department.
+- Canonical cross-check and a correction plan.
+- Rings and targets: simulate, apply and roll back per ring.
+- **Live network radar**: Sealix server in the center, firewall/proxy, Canonical, Defender and hosts by department. **IP view** (shows the IP of the machine that just received the package) or **department view**. Search, zoom, fullscreen, CSV export.
+- Correction scripts and a deployment kit.
+- Audit log with a SHA-256 hash chain (detects removed or altered events).
+- Profiles and permissions: global, admin, operator, auditor.
+- Animated guided tour (21 steps, can be turned off), calendar with notes, executive report, 8 themes, avatars.
+
+### Use by any company, and credits
+
+Any company may use, modify and redistribute Sealix, commercially included, under the **MIT license with an attribution clause** (see [`LICENSE`](LICENSE)):
+
+- Keep the copyright notice and the license text.
+- Keep the credit **"Desenvolvido por William Santos (KaLeK)"** visible inside the app.
+- You **may** change the product name, logo and colors, and **add** your own credits and company name next to it.
+
+### Roadmap
+
+These are **possible, planned ideas. None of this exists in the code yet**:
+
+- **MFA login** (TOTP or the company's identity provider) in the server version.
+- **Intrusion and abnormal-behavior detection**: for example a host that changes behavior after a package, new processes or ports, repeated failures, changes outside the maintenance window.
+- **Other distributions**: because fixes run through scripts, a platform script per environment (Debian, RHEL-family, etc.) can reuse the same ring flow.
+- **Server version**: real Ansible playbooks, file-based audit log, real events feeding the radar.
+
+---
+
+**Desenvolvido por William Santos (KaLeK)** · © 2026
