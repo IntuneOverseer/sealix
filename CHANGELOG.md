@@ -1,5 +1,17 @@
 # Changelog / Notas de versão
 
+## v0.2.10 — 2026-12-10
+
+**PT-BR**
+- Novo **relatório de atualizações de segurança** no modelo de relatório de equipe Linux: capa em laranja, visão geral com resultado, tabela de pacotes corrigidos (USN, componente, versão aplicada, CVEs), Ubuntu Pro/ESM, pendentes de terceiros, validação pós-aplicação e próximos passos, mais um anexo com as execuções.
+- Os números vêm das execuções marcadas; capa, pendentes de terceiros e próximos passos são campos que você preenche e ficam salvos. Campo vazio não vira texto inventado.
+- Saída em PDF pelo navegador. O Sealix usa o laranja da Canonical e um símbolo próprio; não tem vínculo com a Canonical, e o rodapé do relatório diz isso.
+
+**English**
+- New **security updates report** in the Linux team report layout: orange cover, overview with result box, fixed-packages table (USN, component, applied version, CVEs), Ubuntu Pro/ESM, third-party pending items, post-apply validation and next steps, plus an appendix with the runs.
+- Numbers come from the selected runs; the cover, third-party pending items and next steps are fields you fill in and they are remembered. Empty fields never become made-up text.
+- PDF output through the browser. Sealix uses Canonical's orange and its own symbol; it is not affiliated with Canonical, and the report footer says so.
+
 ## v0.2.9 — 2026-12-10
 
 **PT-BR**

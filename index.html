@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sealix v0.2.9 — Correção de vulnerabilidades Linux</title>
+<title>Sealix v0.2.10 — Correção de vulnerabilidades Linux</title>
 <!--
   Sealix — selar a brecha e corrigir (seal + fix)
   Ferramenta open source para corrigir vulnerabilidades em Ubuntu a partir do
@@ -22,7 +22,7 @@
   Projeto independente. NÃO é afiliado à Microsoft, à Canonical nem a qualquer
   empresa com nome parecido.
 
-  ESTE ARQUIVO (v0.2.9) É O SIMULADOR: roda inteiro no navegador. Os dados de
+  ESTE ARQUIVO (v0.2.10) É O SIMULADOR: roda inteiro no navegador. Os dados de
   exemplo são fictícios (CVE-2099-*, IPs de documentação 192.0.2.x,
   198.51.100.x, 203.0.113.x). A execução em máquinas reais é feita pelo
   "Kit de implantação" (playbook Ansible), ver menu Ajuda.
@@ -256,6 +256,24 @@ summary{cursor:pointer;font-weight:700}
 }
 @media (max-width:520px){.g4{grid-template-columns:1fr}.perfis{grid-template-columns:1fr}.top .row{width:100%}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Relatório de atualizações (paleta laranja Canonical; símbolo próprio do Sealix) */
+.rp2{font-family:"Segoe UI",Arial,sans-serif;color:#1f2937;font-size:13px;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rp2 .pg{padding:34px 40px}
+.rp2 .cv{background:linear-gradient(135deg,#E95420,#C34113);color:#fff;padding:34px 36px;border-radius:6px}
+.rp2 .cv .sym{display:block;margin-bottom:14px}
+.rp2 .cv .org{font-weight:800;font-size:18px}.rp2 .cv .ar{font-size:15px;font-weight:600}
+.rp2 .cv h1{font-size:30px;margin:18px 0 8px;line-height:1.2;font-weight:800;color:#fff}
+.rp2 .cv .ci{font-size:17px;font-weight:600}
+.rp2 table.dt{width:100%;border-collapse:collapse;margin-top:26px}
+.rp2 table.dt td{border:1px solid #cbd5e1;padding:8px 10px;vertical-align:top}.rp2 table.dt td.k{background:#fdeee6;font-weight:700;width:26%}
+.rp2 h2{color:#C34113;font-size:20px;border-bottom:2px solid #E95420;padding-bottom:4px;margin:22px 0 10px}
+.rp2 .hd{font-size:11px;color:#C34113;border-bottom:1px solid #f3c9b8;padding-bottom:4px;margin-bottom:14px}
+.rp2 .ft{font-size:11px;color:#64748b;border-top:1px solid #e5e7eb;margin-top:18px;padding-top:6px;text-align:right}
+.rp2 .okb{background:#eef8f1;border:1px solid #b7e0c4;border-left:5px solid #15803d;padding:10px 14px;margin:12px 0}.rp2 .okb b.t{color:#166534}
+.rp2 .sg{background:#fff7f2;border:1px solid #f3c9b8;border-left:5px solid #E95420;padding:10px 14px;margin:12px 0}
+.rp2 table.g{width:100%;border-collapse:collapse;font-size:12px}.rp2 table.g th{background:#C34113;color:#fff;text-align:left;padding:7px 9px}
+.rp2 table.g td{padding:6px 9px;border:1px solid #e5e7eb}.rp2 table.g tr:nth-child(even) td{background:#fdf6f2}.rp2 table.g tr{page-break-inside:avoid}
+.rp2 ul{margin:6px 0 6px 20px;padding:0}.rp2 .leg{font-size:11px;color:#64748b;margin-top:10px}
 @media print{
   body{background:#fff}body::before{display:none}
   #app,#login,#toasts,#idle{display:none!important}
@@ -439,7 +457,7 @@ html.escuro .tag{color:color-mix(in srgb,var(--accent) 55%,#fff)}
       <label>Credencial de acesso</label>
       <div class="creds" id="lgPerfis"></div>
       <button class="btn pri" style="margin-top:14px" type="submit" id="lgBtn">Entrar e selar o parque</button>
-      <div class="credit">Desenvolvido por <b>William Santos (KaLeK)</b> — Analista de Infraestrutura<br>Versão <b>0.2.9</b> · Open source · Modo simulador · Exclusivo para Linux (Ubuntu)</div>
+      <div class="credit">Desenvolvido por <b>William Santos (KaLeK)</b> — Analista de Infraestrutura<br>Versão <b>0.2.10</b> · Open source · Modo simulador · Exclusivo para Linux (Ubuntu)</div>
     </form>
   </div>
 </section>
@@ -449,7 +467,7 @@ html.escuro .tag{color:color-mix(in srgb,var(--accent) 55%,#fff)}
   <aside>
     <div class="side-brand">
       <svg width="34" height="34" viewBox="0 0 220 220"><polygon points="110,20 190,65 190,155 110,200 30,155 30,65" fill="#fff" stroke="var(--accent)" stroke-width="14"/><rect x="82" y="104" width="56" height="46" rx="9" fill="var(--accent)"/><path d="M92 104 v-14 a18 18 0 0 1 36 0 v14" fill="none" stroke="var(--accent)" stroke-width="10"/></svg>
-      <div><b>Sealix</b><small id="sbVer">v0.2.9 · simulador</small></div>
+      <div><b>Sealix</b><small id="sbVer">v0.2.10 · simulador</small></div>
     </div>
     <nav id="nav"></nav>
     <div class="me" id="me"></div>
@@ -992,6 +1010,42 @@ const I18N_EN={
 "Reinício": "Reboot",
 "Relatório de Atualizações de Segurança — Linux": "Security Updates Report — Linux",
 "Relatório executivo": "Executive report",
+"Dados da capa e do relatório": "Cover and report data",
+"Gerência / área": "Department / area",
+"Tipo de equipamento": "Equipment type",
+"Projeto": "Project",
+"Cargo": "Job title",
+"Host validado (nome)": "Validated host (name)",
+"IP do host": "Host IP",
+"Servidor Ansible (controlador)": "Ansible server (controller)",
+"Aplicação (excluída por política)": "Application (excluded by policy)",
+"Ferramenta de vulnerabilidades": "Vulnerability tool",
+"Máquinas do parque (total)": "Fleet size (machines)",
+"Ciclo": "Cycle",
+"Data de execução": "Execution date",
+"Pendentes de terceiros (uma por linha: USN | Componente | Onde está | Ação sugerida)": "Third-party pending items (one per line: USN | Component | Where | Suggested action)",
+"Próximos passos (um por linha)": "Next steps (one per line)",
+"Visão geral": "Overview",
+"Vulnerabilidades corrigidas": "Fixed vulnerabilities",
+"Dependentes de Ubuntu Pro / ESM": "Dependent on Ubuntu Pro / ESM",
+"Pendentes — componentes de terceiros": "Pending — third-party components",
+"Validação pós-aplicação": "Post-application validation",
+"Próximos passos": "Next steps",
+"Anexo — Execuções": "Appendix — Executions",
+"Componente": "Component",
+"Versão aplicada": "Applied version",
+"Responsável": "Owner",
+"Ambiente": "Environment",
+"Host validado": "Validated host",
+"Canal de aplicação": "Application channel",
+"Escopo": "Scope",
+"Os números, pacotes e CVEs vêm das execuções marcadas. Estes campos só preenchem a capa e os textos; nada é inventado.": "Numbers, packages and CVEs come from the selected runs. These fields only fill the cover and the texts; nothing is made up.",
+"Infraestrutura": "Infrastructure",
+"ex.: PDV, servidores": "e.g. POS, servers",
+"ex.: lab-ubuntu-01": "e.g. lab-ubuntu-01",
+"ex.: 192.0.2.12": "e.g. 192.0.2.12",
+"ex.: 8000": "e.g. 8000",
+"Relatório de Atualizações de Segurança — Linux": "Security Updates Report — Linux",
 "Relatórios": "Reports",
 "Release (codename)": "Release (codename)",
 "Release do Ubuntu, pacotes protegidos, servidor e firewall do radar, e os dados do navegador.": "Ubuntu release, protected packages, radar server and firewall, and browser data.",
@@ -1473,7 +1527,7 @@ const I18N_RX=[["^Pacote (\\S+): versão instalada diferente da esperada\\. Conf
 /* =====================================================================
    1. CONSTANTES CUSTOMIZÁVEIS
    ===================================================================== */
-const VERSAO = "0.2.9";
+const VERSAO = "0.2.10";
 
 // Cores de destaque do perfil (todas com contraste AA sobre branco)
 const CORES = [
@@ -1733,10 +1787,10 @@ const I18N_OBS=new MutationObserver(ms=>{
   I18N_OBS.takeRecords();
 });
 function i18nLigar(){I18N_OBS.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["placeholder","title","aria-label"]});}
-const TITULO_PT="Sealix v"+"0.2.9"+" — Correção de vulnerabilidades Linux";
+const TITULO_PT="Sealix v"+"0.2.10"+" — Correção de vulnerabilidades Linux";
 function idiomaAplicar(){
   document.documentElement.lang=LANG==="en"?"en":"pt-BR";
-  document.title=LANG==="en"?"Sealix v0.2.9 — Linux vulnerability remediation":TITULO_PT;
+  document.title=LANG==="en"?"Sealix v0.2.10 — Linux vulnerability remediation":TITULO_PT;
   I18N_OBS.takeRecords();i18nRestaurar();
   if(LANG==="en"){i18nWalk(document.body);}
   I18N_OBS.takeRecords();
@@ -2700,27 +2754,68 @@ POS.alteracoes=()=>{
 };
 
 /* ---------- RELATÓRIO ---------- */
+function relForm(){const R=S.cfg.rel||{},v=k=>esc(R[k]||""),aps=S.execucoes.filter(e=>e.modo==="aplicar").map(e=>new Date(e.data)).sort((a,b)=>b-a),u=aps[0]||new Date();
+  const ciclo=(u.toLocaleDateString(LOC(),{month:"long",year:"numeric"}));const cap=ciclo.charAt(0).toUpperCase()+ciclo.slice(1);
+  const f=(id,l,ph="",val=null)=>`<div><label>${l}</label><input id="${id}" style="width:100%" value="${val===null?v(id.slice(3)):esc(val)}" placeholder="${ph}"></div>`;
+  return `<div class="card"><h3>Dados da capa e do relatório</h3><p class="soft">Os números, pacotes e CVEs vêm das execuções marcadas. Estes campos só preenchem a capa e os textos; nada é inventado.</p>
+  <div class="grid g2">${f("rpTit","Título","",R.tit||"Relatório de Atualizações de Segurança — Linux")}${f("rpOrg","Organização","Nome da sua empresa",R.org||"")}
+  ${f("rp_area","Gerência / área","Infraestrutura")}${f("rp_tipo","Tipo de equipamento","ex.: PDV, servidores")}
+  ${f("rp_proj","Projeto")}${f("rp_resp","Responsável","",R.resp||S.user.nome)}
+  ${f("rp_cargo","Cargo")}${f("rp_ferr","Ferramenta de vulnerabilidades","",R.ferr||"Microsoft Defender")}
+  ${f("rp_host","Host validado (nome)","ex.: lab-ubuntu-01")}${f("rp_ip","IP do host","ex.: 192.0.2.12")}
+  ${f("rp_ans","Servidor Ansible (controlador)")}${f("rp_app","Aplicação (excluída por política)")}
+  ${f("rp_qtd","Máquinas do parque (total)","ex.: 8000")}${f("rp_ciclo","Ciclo","",cap)}
+  ${f("rp_data","Data de execução","",fmtD(u))}</div>
+  <label style="margin-top:10px;display:block">Pendentes de terceiros (uma por linha: USN | Componente | Onde está | Ação sugerida)</label><textarea id="rp_terc" rows="3" style="width:100%">${v("terc")}</textarea>
+  <label style="margin-top:10px;display:block">Próximos passos (um por linha)</label><textarea id="rp_prox" rows="3" style="width:100%">${v("prox")}</textarea></div>`;}
+const RELMAP={noble:"24.04 LTS",jammy:"22.04 LTS",focal:"20.04 LTS"};
+function relHtml(ex,F){
+  const T=x=>tr(x),E=esc,rel=S.cfg.release||"noble";
+  const aplT=ex.filter(e=>e.modo==="aplicar"),apl=aplT.filter(e=>e.tipo==="pacotes"),rev=aplT.filter(e=>e.tipo==="reverter"),dep=aplT.filter(e=>e.tipo==="deploy"),datas=ex.map(e=>new Date(e.data)).sort((a,b)=>a-b);
+  const maq=apl.reduce((t,e)=>t+e.ok,0),falhas=apl.reduce((t,e)=>t+e.falha+e.pulado,0),cves=new Set(apl.flatMap(e=>e.cves)),pk=new Set(apl.flatMap(e=>e.pacotes.map(p=>p.pacote)));
+  const pro=S.cves.filter(c=>c.status==="pro"),prot=S.cves.filter(c=>c.status==="protegido"),sem=S.cves.filter(c=>c.status==="semcorrecao"),ult=S.importacoes[S.importacoes.length-1];
+  const kern=apl.some(e=>e.reinicio),protl=(S.cfg.protegidos||"").split("\n").map(x=>x.trim()).filter(Boolean);
+  const mp=new Map();apl.forEach(e=>e.pacotes.forEach(p=>{if(!mp.has(p.pacote))mp.set(p.pacote,{versao:p.versao,n:new Set()});p.cves.forEach(c=>mp.get(p.pacote).n.add(c));}));
+  const usn=p=>{const c=S.cves.find(x=>x.pacote===p&&x.usn);return c?c.usn:"—";};
+  const linhas=x=>String(x||"").split("\n").map(l=>l.trim()).filter(Boolean);
+  const terc=linhas(F.terc).map(l=>l.split("|").map(c=>c.trim())),prox=linhas(F.prox);
+  const org=F.org||"Sealix",ciclo=F.ciclo||"",tit=(F.tit||"Relatório de Atualizações de Segurança — Linux")+(F.tipo?" "+F.tipo:"");
+  const hd=`<div class="hd">${E(org)} — ${T("Segurança Linux")}${ciclo?" — "+E(ciclo):""}</div>`,ft=`<div class="ft">${E(org)} — ${E(F.area||"Infraestrutura")}</div>`;
+  const row=(k,x)=>x?`<tr><td class="k">${T(k)}</td><td>${x}</td></tr>`:"";
+  const sym='<svg class="sym" viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="10" fill="none" stroke="#fff" stroke-width="3"/><path d="M14 17l9 7-9 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 32h9" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>';
+  const escopo=`Somente pacotes de Sistema Operacional (${rel}-security).${protl.length||F.app?" "+E([...protl,F.app].filter(Boolean).join("/"))+" excluídos por política.":""}`;
+  const capa=`<div class="rp-page pg" style="page-break-after:always"><div class="cv">${sym}<div class="org">${E(org)}</div>${F.area?`<div class="ar">${E(F.area)}</div>`:""}<h1>${E(tit)}</h1>${ciclo?`<div class="ci">${T("Ciclo")} ${E(ciclo)}</div>`:""}</div>
+   <table class="dt">${row("Responsável",E(F.resp||S.user.nome)+(F.cargo?" — "+E(F.cargo):""))}${row("Ambiente",`Linux${F.tipo?" "+E(F.tipo):""} (Ubuntu ${RELMAP[rel]||rel})${F.proj?" — "+T("Projeto")+" "+E(F.proj):""}`)}${row("Host validado",F.host?E(F.host)+(F.ip?" ("+E(F.ip)+")":""):"")}${row("Canal de aplicação","Ansible"+(F.ans?" ("+T("controlador")+" "+E(F.ans)+")":"")+" — módulo apt, lista explícita")}${row("Escopo",escopo)}${row("Data de execução",E(F.data||fmtD(datas[datas.length-1])))}</table>
+   <p class="leg">Período das execuções: ${fmtD(datas[0])} a ${fmtD(datas[datas.length-1])} · Emitido em ${fmt(agora())} por ${E(S.user.nome)}</p></div>`;
+  const alvo=F.host?`contra o host ${E(F.host)}${F.ip?" ("+E(F.ip)+")":""}`:`contra ${apl.length?[...new Set(apl.map(e=>e.anelNome))].map(E).join(", "):"os anéis selecionados"}`;
+  const p1=`<p>Este relatório documenta o ciclo de aplicação de atualizações de segurança de Sistema Operacional${ciclo?" referente a "+E(ciclo.toLowerCase()):""}, executado via Ansible${F.ans?" (controlador "+E(F.ans)+")":""} ${alvo}${F.qtd?`, antes da expansão para o parque completo (~${E(F.qtd)} máquinas Linux)`:""}.</p>
+   <p>O escopo cobre exclusivamente pacotes de Sistema Operacional do canal gratuito ${E(rel)}-security do Ubuntu ${RELMAP[rel]||""}${protl.length||F.app?`. ${E([...protl,F.app].filter(Boolean).join(", "))} permanecem fora do plano e protegidos por política`:""}.</p>`;
+  const caixa=`<div class="okb"><b class="t">✓ Resultado geral</b><br>${cves.size} CVE(s) de Sistema Operacional corrigidas pelo plano, via canal gratuito.<br>${pro.length} item(ns) dependente(s) de Ubuntu Pro/ESM neste levantamento.<br>${maq.toLocaleString(LOC())} máquina(s) atualizada(s) com sucesso; ${falhas.toLocaleString(LOC())} falharam ou foram puladas.${kern?"<br>Há atualização de kernel no plano: o reinício controlado ativa a versão nova.":""}</div>`;
+  const tab2=mp.size?`<table class="g"><tr><th>USN</th><th>${T("Componente")}</th><th>${T("Versão aplicada")}</th><th>CVEs</th></tr>${[...mp.keys()].sort().map(p=>`<tr><td>${E(usn(p))}</td><td>${E(p)}</td><td>${E(mp.get(p).versao||"—")}</td><td>${mp.get(p).n.size}</td></tr>`).join("")}</table>`:`<p>Nenhuma aplicação de pacotes nas execuções selecionadas.</p>`;
+  const sec3=pro.length?`<p>Itens cuja correção depende de assinatura Ubuntu Pro (ESM) e ficam fora do canal gratuito.</p><table class="g"><tr><th>USN</th><th>CVE</th><th>${T("Componente")}</th></tr>${pro.map(c=>`<tr><td>${E(c.usn||"—")}</td><td>${E(c.id)}</td><td>${E(c.pacote||c.software||"—")}</td></tr>`).join("")}</table>`:`<p><b>Nenhum item neste levantamento.</b> Todas as CVEs corrigíveis estavam disponíveis no repositório gratuito ${E(rel)}-security.</p>`;
+  const sec4=terc.length?`<table class="g"><tr><th>USN</th><th>${T("Componente")}</th><th>Onde está</th><th>Ação sugerida</th></tr>${terc.map(c=>`<tr>${[0,1,2,3].map(i=>`<td>${E(c[i]||"")}</td>`).join("")}</tr>`).join("")}</table><div class="sg"><b>Sugestão — não é uma exigência de processo</b><br>Esses componentes fazem parte do build da aplicação, não do Sistema Operacional. A equipe responsável pode avaliar a atualização em um próximo ciclo de release, sem bloquear a aplicação dos pacotes de S.O.</div>`:`<p>Nenhum item informado.${sem.length?` O Sealix registra ${sem.length} CVE(s) sem correção publicada.`:""}</p>`;
+  const val=[`Cada aplicação só é liberada depois de simular o mesmo plano no mesmo anel; alvos que falham na simulação ficam fora da aplicação.`,
+    protl.length?`Pacotes protegidos pela política (${E(protl.join(", "))}) ficam fora do plano; CVEs protegidas: ${prot.length}.`:"",
+    kern?"Kernel no plano: confirmar a versão ativa com uname -r depois do reinício (instalado não é o mesmo que ativo).":"",
+    ult&&ult.resolvidas?`Contraprova: na última reimportação do CSV do Defender (${fmt(ult.data)}), ${ult.resolvidas.length} CVE(s) deixaram de ser reportadas em relação ao CSV anterior.`:"Contraprova pendente: reexportar o CSV do Defender após a aplicação e importar no Sealix para comparar.",
+    falhas?`${falhas.toLocaleString(LOC())} máquina(s) falharam ou foram puladas; elas são reavaliadas no próximo ciclo.`:""].filter(Boolean);
+  const kp=[["Máquinas atualizadas (com sucesso)",maq.toLocaleString(LOC())],["Falhas / puladas na aplicação",falhas.toLocaleString(LOC())],["CVEs corrigidas pelo plano",cves.size],["Pacotes atualizados",pk.size],["Tempo estimado de aplicação (Ansible, um alvo por vez)",durTxt(apl.reduce((t,e)=>t+(e.estimado||e.dur),0))],["Reversões aplicadas (máquinas)",rev.reduce((t,e)=>t+e.ok,0).toLocaleString(LOC())],["Scripts de deploy aplicados (máquinas)",dep.reduce((t,e)=>t+e.ok,0).toLocaleString(LOC())],["Execuções incluídas",ex.length]];
+  const p2=`<div class="rp-page pg" style="page-break-after:always">${hd}<h2>1. ${T("Visão geral")}</h2>${p1}${caixa}<h2>2. ${T("Vulnerabilidades corrigidas")} — ${E(rel)}-security</h2>${F.ferr?`<p>Itens identificados no relatório de vulnerabilidades (${E(F.ferr)}) e corrigidos pelo canal padrão e gratuito do Ubuntu.</p>`:""}${tab2}${ft}</div>`;
+  const p3=`<div class="rp-page pg" style="page-break-after:always">${hd}<h2>3. ${T("Dependentes de Ubuntu Pro / ESM")}</h2>${sec3}<h2>4. ${T("Pendentes — componentes de terceiros")}</h2>${sec4}<h2>5. ${T("Validação pós-aplicação")}</h2><ul>${val.map(x=>`<li>${x}</li>`).join("")}</ul><h2>6. ${T("Próximos passos")}</h2>${prox.length?`<ul>${prox.map(x=>`<li>${E(x)}</li>`).join("")}</ul>`:"<p>Nenhum item informado.</p>"}${ft}</div>`;
+  const p4=`<div class="rp-page pg">${hd}<h2>${T("Anexo — Execuções")}</h2><table class="g">${kp.map(([a,b])=>`<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join("")}</table><br><table class="g"><tr>${["Data","Tipo","Modo","Anel","Ok","Falha","Pulado"].map(h=>`<th>${h}</th>`).join("")}</tr>${ex.map(e=>`<tr>${[fmt(e.data),e.tipo,e.modo,e.anelNome,e.ok,e.falha,e.pulado].map(c=>`<td>${E(c)}</td>`).join("")}</tr>`).join("")}</table>
+   <p class="leg">Gerado pelo Sealix v${VERSAO} (open source). Somente nível de sistema operacional. Ubuntu é marca registrada da Canonical Ltd.; o Sealix não tem vínculo com a Canonical.</p>${ft}</div>`;
+  return `<div class="rp2">${capa}${p2}${p3}${p4}</div>`;}
 PAGINAS.relatorio=()=>topo("Relatório executivo","Escolha as execuções que entram. Testes e falhas antigas ficam de fora se você desmarcar. Sem dados inventados: só o que foi executado.",
   `<button class="btn pri" id="btnGerar">Gerar e imprimir (PDF)</button>`)+
-  `<div class="card"><div class="grid g2"><div><label>Título</label><input id="rpTit" style="width:100%" value="Relatório de Atualizações de Segurança — Linux"></div><div><label>Organização</label><input id="rpOrg" style="width:100%" placeholder="Nome da sua empresa"></div></div></div>
+  `${relForm()}
   <div class="card"><h3>Execuções</h3>${tabelaExec(S.execucoes,true)}</div>`;
 POS.relatorio=()=>{$("#btnGerar").onclick=()=>{
   const ids=[...document.querySelectorAll(".rpSel:checked")].map(c=>c.value);const ex=S.execucoes.filter(e=>ids.includes(e.id));
   if(!ex.length)return toast("Marque ao menos uma execução.","err");
-  const aplT=ex.filter(e=>e.modo==="aplicar"),apl=aplT.filter(e=>e.tipo==="pacotes"),rev=aplT.filter(e=>e.tipo==="reverter"),dep=aplT.filter(e=>e.tipo==="deploy"),datas=ex.map(e=>new Date(e.data)).sort((a,b)=>a-b);
-  const maq=apl.reduce((t,e)=>t+e.ok,0),cves=new Set(apl.flatMap(e=>e.cves)),pk=new Set(apl.flatMap(e=>e.pacotes.map(p=>p.pacote)));
-  const pro=S.cves.filter(c=>c.status==="pro"),prot=S.cves.filter(c=>c.status==="protegido"),sem=S.cves.filter(c=>c.status==="semcorrecao");
-  const ult=S.importacoes[S.importacoes.length-1];
-  $("#report").innerHTML=`<div class="rp-page" style="padding:40px;font-family:Segoe UI,Arial,sans-serif">
-   <div style="border-bottom:4px solid var(--accent);padding-bottom:14px;margin-bottom:24px"><div style="font-weight:800;color:var(--accent);letter-spacing:2px">SEALIX</div>
-   <h1 style="font-size:26px;margin:6px 0">${esc($("#rpTit").value)}</h1><div>${esc($("#rpOrg").value||"")}</div>
-   <div style="color:#475569">Período: ${fmtD(datas[0])} a ${fmtD(datas[datas.length-1])} · Emitido em ${fmt(agora())} por ${esc(S.user.nome)}</div></div>
-   <table style="width:100%;border-collapse:collapse;margin-bottom:24px">${[["Máquinas atualizadas (com sucesso)",maq.toLocaleString(LOC())],["Falhas / puladas na aplicação",apl.reduce((t,e)=>t+e.falha+e.pulado,0).toLocaleString(LOC())],["CVEs corrigidas pelo plano",cves.size],["Pacotes atualizados",pk.size],["Tempo estimado de aplicação (Ansible, um alvo por vez)",durTxt(apl.reduce((t,e)=>t+(e.estimado||e.dur),0))],["Reversões aplicadas (máquinas)",rev.reduce((t,e)=>t+e.ok,0).toLocaleString(LOC())],["Scripts de deploy aplicados (máquinas)",dep.reduce((t,e)=>t+e.ok,0).toLocaleString(LOC())],["Execuções incluídas",ex.length]].map(([a,b])=>`<tr><td style="padding:10px;border:1px solid #dbe3ee">${a}</td><td style="padding:10px;border:1px solid #dbe3ee;font-weight:800;font-size:18px">${b}</td></tr>`).join("")}</table>
-   <h2>Pacotes aplicados</h2><p>${[...pk].join(", ")||"—"}</p>
-   <h2>Residuais (fora do plano)</h2><p>Ubuntu Pro (+esm): ${pro.length} · Protegidos pela aplicação: ${prot.length} · Sem correção publicada: ${sem.length}</p>
-   <h2>Validação (contraprova)</h2><p>${ult&&ult.resolvidas?`Última reimportação do CSV do Defender (${fmt(ult.data)}): ${ult.resolvidas.length} CVE(s) deixaram de ser reportadas em relação ao CSV anterior.`:"Pendente: reexportar o CSV do Defender após a aplicação e importar no Sealix para comparar."}</p>
-   <h2>Execuções</h2><table style="width:100%;border-collapse:collapse;font-size:12px"><tr>${["Data","Tipo","Modo","Anel","Ok","Falha","Pulado"].map(h=>`<th style="text-align:left;border-bottom:2px solid #0f172a;padding:6px">${h}</th>`).join("")}</tr>${ex.map(e=>`<tr>${[fmt(e.data),e.tipo,e.modo,e.anelNome,e.ok,e.falha,e.pulado].map(c=>`<td style="padding:6px;border-bottom:1px solid #e2e8f0">${esc(c)}</td>`).join("")}</tr>`).join("")}</table>
-   <p style="margin-top:30px;color:#64748b;font-size:12px">Gerado pelo Sealix v${VERSAO} (open source). Somente nível de sistema operacional.</p></div>`;
+  const g=id=>($("#"+id)?$("#"+id).value.trim():"");
+  const F={tit:g("rpTit"),org:g("rpOrg"),area:g("rp_area"),tipo:g("rp_tipo"),proj:g("rp_proj"),resp:g("rp_resp"),cargo:g("rp_cargo"),ferr:g("rp_ferr"),host:g("rp_host"),ip:g("rp_ip"),ans:g("rp_ans"),app:g("rp_app"),qtd:g("rp_qtd"),ciclo:g("rp_ciclo"),data:g("rp_data"),terc:g("rp_terc"),prox:g("rp_prox")};
+  const P=Object.assign({},F);delete P.ciclo;delete P.data;S.cfg.rel=P;salvar();
+  $("#report").innerHTML=relHtml(ex,F);
   auditar("relatorio","Relatório executivo gerado",`${ex.length} execução(ões) incluída(s)`);
   window.print();
 };};

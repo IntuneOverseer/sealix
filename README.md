@@ -25,7 +25,7 @@ O Sealix pega o CSV de vulnerabilidades que a sua ferramenta de segurança expor
 
 **Exclusivo para Ubuntu**, mas as correções são aplicadas por script. Isso permite adaptar o mesmo fluxo para outra distribuição trocando o script da plataforma (veja o [roadmap](#roadmap)).
 
-> Esta versão (v0.2.9) é o **simulador**: roda em um único arquivo `index.html`. Os dados são fictícios (CVE-2099-*, IPs da faixa de documentação RFC 5737, e-mails @example.com). A versão com servidor, executando Ansible de verdade, ainda é um plano (veja o roadmap).
+> Esta versão (v0.2.10) é o **simulador**: roda em um único arquivo `index.html`. Os dados são fictícios (CVE-2099-*, IPs da faixa de documentação RFC 5737, e-mails @example.com). A versão com servidor, executando Ansible de verdade, ainda é um plano (veja o roadmap).
 
 ### Imagens
 
@@ -35,6 +35,7 @@ O Sealix pega o CSV de vulnerabilidades que a sua ferramenta de segurança expor
 | ![Radar](docs/img/03-radar-ip.png) **Radar na visão por IP** | ![Zoom](docs/img/04-radar-zoom-ip.png) **Zoom em um departamento** |
 | ![Tema vermelho e branco](docs/img/05-radar-vermelho-branco.png) **Tema vermelho e branco** | ![Painel em inglês](docs/img/06-painel-en.png) **Painel em inglês (idioma automático)** |
 | ![Radar com cores por status](docs/img/07-radar-cores-status.png) **Radar com cores por status** | ![Aba Alterações](docs/img/08-alteracoes.png) **Aba Alterações** |
+| ![Capa do relatório](docs/img/09-relatorio-capa.png) **Relatório: capa** | ![Relatório: pacotes](docs/img/10-relatorio-pacotes.png) **Relatório: pacotes corrigidos** |
 
 ### Recursos
 
@@ -45,6 +46,7 @@ O Sealix pega o CSV de vulnerabilidades que a sua ferramenta de segurança expor
 - **Scripts de correção** e kit de implantação.
 - **Alterações**: aba com máquinas fora do ar, que voltaram, com divergência de pacote ou novas (no simulador, eventos simulados).
 - **Planilhas seguras para o Excel**: modelo sem acentos, CSV com BOM, `;` em português e `,` em inglês.
+- **Relatório de atualizações** no modelo de equipe Linux: capa laranja, pacotes corrigidos, Ubuntu Pro/ESM, pendentes de terceiros, validação e próximos passos (PDF pelo navegador).
 - **Auditoria** com cadeia de hashes SHA-256 (detecta evento removido ou alterado).
 - **Perfis e permissões**: global, admin, operador e auditor, com bloqueios por ação.
 - **Guia animado** (21 passos) que pode ser ligado ou desligado.
@@ -100,7 +102,7 @@ Sealix takes the vulnerability CSV exported by your security tooling (for exampl
 
 **Ubuntu only**, but fixes are applied through scripts, so the same flow can be adapted to other distributions by swapping the platform script (see the [roadmap](#roadmap-1)).
 
-> This version (v0.2.9) is the **simulator**: a single `index.html` file. All data is fictional (CVE-2099-*, RFC 5737 documentation IPs, @example.com). The server version that runs real Ansible is a plan, not yet built.
+> This version (v0.2.10) is the **simulator**: a single `index.html` file. All data is fictional (CVE-2099-*, RFC 5737 documentation IPs, @example.com). The server version that runs real Ansible is a plan, not yet built.
 
 ### Features
 
@@ -111,6 +113,7 @@ Sealix takes the vulnerability CSV exported by your security tooling (for exampl
 - Correction scripts and a deployment kit.
 - **Changes** page: machines offline, back online, with package mismatch or new (simulated events in the simulator).
 - **Excel-safe spreadsheets**: accent-free template, BOM CSV, `;` in Portuguese and `,` in English.
+- **Updates report** in the Linux team layout: orange cover, fixed packages, Ubuntu Pro/ESM, third-party pending items, validation and next steps (PDF through the browser).
 - Audit log with a SHA-256 hash chain (detects removed or altered events).
 - Profiles and permissions: global, admin, operator, auditor.
 - **Two languages (PT-BR and EN)**: Sealix detects the browser language (Portuguese opens in Portuguese, anything else opens in English) and has a PT/EN switch on the login, in the sidebar and in My profile. The choice is saved.
