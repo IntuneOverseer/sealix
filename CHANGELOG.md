@@ -1,5 +1,21 @@
 # Changelog / Notas de versão
 
+## v0.2.9 — 2026-12-10
+
+**PT-BR**
+- Radar: a contagem de cada departamento agora tem cor por status (ok verde, falha vermelho, aguardando âmbar; contagem zero fica cinza). Antes a linha inteira saía vermelha e parecia que tudo tinha falhado. O Histórico segue a mesma regra.
+- Nova aba **Alterações**: máquinas que ficaram fora do ar, voltaram a responder, tiveram divergência de pacote depois de aplicar ou apareceram sem constar nas planilhas. Filtros, busca, exportação CSV e "Tratar" (registrado na auditoria). No simulador os eventos nascem das simulações; com servidor virão do inventário e do Ansible.
+- Planilhas robustas no Excel: modelo sem acentos, CSV com BOM UTF-8, separador `;` em português e `,` em inglês. A importação aceita vírgula ou ponto e vírgula e lê UTF-8 ou ANSI (Windows-1252).
+- "Plano vazio": Simular e Aplicar ficam desativados enquanto não há plano, com aviso e botão direto para Importar CSV.
+- Roadmap atualizado: detecção de mudanças com dados reais, detecção de invasão, MFA e outras distribuições Linux.
+
+**English**
+- Radar: each department count now uses status colors (ok green, failed red, pending amber; zero counts are gray). Before, the whole line was red and looked like everything had failed. History follows the same rule.
+- New **Changes** page: machines that went offline, came back, showed a package mismatch after applying, or appeared without being in any spreadsheet. Filters, search, CSV export and "Handle" (recorded in the audit log). In the simulator events come from simulations; with a server they will come from inventory and Ansible.
+- Excel-safe spreadsheets: accent-free template, UTF-8 CSV with BOM, `;` separator in Portuguese and `,` in English. Import accepts comma or semicolon and reads UTF-8 or ANSI (Windows-1252).
+- "Empty plan": Simulate and Apply are disabled while there is no plan, with a notice and a direct button to Import CSV.
+- Roadmap updated: change detection with real data, intrusion detection, MFA and other Linux distributions.
+
 ## v0.2.8 — 2026-12-09
 
 **PT-BR**

@@ -25,7 +25,7 @@ O Sealix pega o CSV de vulnerabilidades que a sua ferramenta de segurança expor
 
 **Exclusivo para Ubuntu**, mas as correções são aplicadas por script. Isso permite adaptar o mesmo fluxo para outra distribuição trocando o script da plataforma (veja o [roadmap](#roadmap)).
 
-> Esta versão (v0.2.8) é o **simulador**: roda em um único arquivo `index.html`. Os dados são fictícios (CVE-2099-*, IPs da faixa de documentação RFC 5737, e-mails @example.com). A versão com servidor, executando Ansible de verdade, ainda é um plano (veja o roadmap).
+> Esta versão (v0.2.9) é o **simulador**: roda em um único arquivo `index.html`. Os dados são fictícios (CVE-2099-*, IPs da faixa de documentação RFC 5737, e-mails @example.com). A versão com servidor, executando Ansible de verdade, ainda é um plano (veja o roadmap).
 
 ### Imagens
 
@@ -34,6 +34,7 @@ O Sealix pega o CSV de vulnerabilidades que a sua ferramenta de segurança expor
 | ![Login](docs/img/01-login.png) **Login com perfis** | ![Painel](docs/img/02-painel.png) **Painel** |
 | ![Radar](docs/img/03-radar-ip.png) **Radar na visão por IP** | ![Zoom](docs/img/04-radar-zoom-ip.png) **Zoom em um departamento** |
 | ![Tema vermelho e branco](docs/img/05-radar-vermelho-branco.png) **Tema vermelho e branco** | ![Painel em inglês](docs/img/06-painel-en.png) **Painel em inglês (idioma automático)** |
+| ![Radar com cores por status](docs/img/07-radar-cores-status.png) **Radar com cores por status** | ![Aba Alterações](docs/img/08-alteracoes.png) **Aba Alterações** |
 
 ### Recursos
 
@@ -42,6 +43,8 @@ O Sealix pega o CSV de vulnerabilidades que a sua ferramenta de segurança expor
 - **Anéis e alvos**: cada anel tem seus IPs; simular e aplicar por anel; reverter.
 - **Radar da rede** animado: servidor Sealix no centro, firewall/proxy (se cadastrado), Canonical, Defender e as máquinas por departamento. Visão **por IP** (mostra o IP da máquina que acabou de receber o pacote) ou **por departamento**. Busca por IP ou nome, zoom, tela cheia, exportação CSV.
 - **Scripts de correção** e kit de implantação.
+- **Alterações**: aba com máquinas fora do ar, que voltaram, com divergência de pacote ou novas (no simulador, eventos simulados).
+- **Planilhas seguras para o Excel**: modelo sem acentos, CSV com BOM, `;` em português e `,` em inglês.
 - **Auditoria** com cadeia de hashes SHA-256 (detecta evento removido ou alterado).
 - **Perfis e permissões**: global, admin, operador e auditor, com bloqueios por ação.
 - **Guia animado** (21 passos) que pode ser ligado ou desligado.
@@ -69,6 +72,8 @@ A cláusula de atribuição é uma condição adicional à MIT original, então 
 
 Itens abaixo são **ideias possíveis e planejadas. Nada disto existe ainda no código**:
 
+- **Detecção de mudanças com dados reais**: a aba Alterações já existe no simulador, com eventos simulados; na versão com servidor virá do inventário e do Ansible.
+- **Detecção automática da distribuição e da versão** do Linux (via fatos do Ansible).
 - **Login com MFA** (TOTP ou provedor de identidade da empresa) na versão com servidor.
 - **Detecção de invasão e comportamento fora do normal**: por exemplo, máquina que muda de padrão depois do pacote, novos processos ou portas, falhas repetidas, alterações fora da janela de manutenção. Ficaria ligada à auditoria e ao radar.
 - **Outras distribuições**: como a aplicação é feita por script, dá para criar um script de plataforma para cada ambiente (Debian, RHEL e derivados etc.) mantendo o mesmo fluxo de anéis.
@@ -95,7 +100,7 @@ Sealix takes the vulnerability CSV exported by your security tooling (for exampl
 
 **Ubuntu only**, but fixes are applied through scripts, so the same flow can be adapted to other distributions by swapping the platform script (see the [roadmap](#roadmap-1)).
 
-> This version (v0.2.8) is the **simulator**: a single `index.html` file. All data is fictional (CVE-2099-*, RFC 5737 documentation IPs, @example.com). The server version that runs real Ansible is a plan, not yet built.
+> This version (v0.2.9) is the **simulator**: a single `index.html` file. All data is fictional (CVE-2099-*, RFC 5737 documentation IPs, @example.com). The server version that runs real Ansible is a plan, not yet built.
 
 ### Features
 
@@ -104,6 +109,8 @@ Sealix takes the vulnerability CSV exported by your security tooling (for exampl
 - Rings and targets: simulate, apply and roll back per ring.
 - **Live network radar**: Sealix server in the center, firewall/proxy, Canonical, Defender and hosts by department. **IP view** (shows the IP of the machine that just received the package) or **department view**. Search, zoom, fullscreen, CSV export.
 - Correction scripts and a deployment kit.
+- **Changes** page: machines offline, back online, with package mismatch or new (simulated events in the simulator).
+- **Excel-safe spreadsheets**: accent-free template, BOM CSV, `;` in Portuguese and `,` in English.
 - Audit log with a SHA-256 hash chain (detects removed or altered events).
 - Profiles and permissions: global, admin, operator, auditor.
 - **Two languages (PT-BR and EN)**: Sealix detects the browser language (Portuguese opens in Portuguese, anything else opens in English) and has a PT/EN switch on the login, in the sidebar and in My profile. The choice is saved.
@@ -122,6 +129,8 @@ Any company may use, modify and redistribute Sealix, commercially included, unde
 
 These are **possible, planned ideas. None of this exists in the code yet**:
 
+- **Change detection with real data**: the Changes page already exists in the simulator, with simulated events; the server version will use inventory and Ansible.
+- **Automatic detection of the Linux distribution and version** (via Ansible facts).
 - **MFA login** (TOTP or the company's identity provider) in the server version.
 - **Intrusion and abnormal-behavior detection**: for example a host that changes behavior after a package, new processes or ports, repeated failures, changes outside the maintenance window.
 - **Other distributions**: because fixes run through scripts, a platform script per environment (Debian, RHEL-family, etc.) can reuse the same ring flow.
