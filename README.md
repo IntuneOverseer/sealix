@@ -25,7 +25,7 @@ O Sealix pega o CSV de vulnerabilidades que a sua ferramenta de segurança expor
 
 **Exclusivo para Ubuntu**, mas as correções são aplicadas por script. Isso permite adaptar o mesmo fluxo para outra distribuição trocando o script da plataforma (veja o [roadmap](#roadmap)).
 
-> Esta versão (v0.2.10) é o **simulador**: roda em um único arquivo `index.html`. Os dados são fictícios (CVE-2099-*, IPs da faixa de documentação RFC 5737, e-mails @example.com). A versão com servidor, executando Ansible de verdade, ainda é um plano (veja o roadmap).
+> Esta versão (v0.3.0) é o **simulador**: roda em um único arquivo `index.html`. Os dados são fictícios (CVE-2099-*, IPs da faixa de documentação RFC 5737, e-mails @example.com). A versão com servidor, executando Ansible de verdade, ainda é um plano (veja o roadmap).
 
 ### Imagens
 
@@ -36,6 +36,8 @@ O Sealix pega o CSV de vulnerabilidades que a sua ferramenta de segurança expor
 | ![Tema vermelho e branco](docs/img/05-radar-vermelho-branco.png) **Tema vermelho e branco** | ![Painel em inglês](docs/img/06-painel-en.png) **Painel em inglês (idioma automático)** |
 | ![Radar com cores por status](docs/img/07-radar-cores-status.png) **Radar com cores por status** | ![Aba Alterações](docs/img/08-alteracoes.png) **Aba Alterações** |
 | ![Capa do relatório](docs/img/09-relatorio-capa.png) **Relatório: capa** | ![Relatório: pacotes](docs/img/10-relatorio-pacotes.png) **Relatório: pacotes corrigidos** |
+| ![MFA](docs/img/11-mfa.png) **MFA com QR Code (TOTP)** | ![Onboard Defender](docs/img/12-onboard-defender.png) **Onboard Defender** |
+| ![Sistemas detectados](docs/img/13-sistemas-detectados.png) **Sistemas detectados nos alvos** | ![Relatório com versões do Linux](docs/img/14-relatorio-versao-linux.png) **Relatório com as versões do Linux** |
 
 ### Recursos
 
@@ -47,6 +49,9 @@ O Sealix pega o CSV de vulnerabilidades que a sua ferramenta de segurança expor
 - **Alterações**: aba com máquinas fora do ar, que voltaram, com divergência de pacote ou novas (no simulador, eventos simulados).
 - **Planilhas seguras para o Excel**: modelo sem acentos, CSV com BOM, `;` em português e `,` em inglês.
 - **Relatório de atualizações** no modelo de equipe Linux: capa laranja, pacotes corrigidos, Ubuntu Pro/ESM, pendentes de terceiros, validação e próximos passos (PDF pelo navegador).
+- **MFA (TOTP)** no login: QR Code para Microsoft Authenticator, Google Authenticator e similares, opcional por usuário; o Admin Global pode exigir de todos e redefinir. No simulador o segredo fica só no navegador.
+- **Onboard Defender**: aplica (ou remove) o pacote de onboarding nos anéis, um alvo por vez. O Sealix guarda só nome, tamanho e SHA-256 do arquivo, nunca o conteúdo. Modelos `.sh` genéricos para baixar.
+- **Distribuição e versão do Linux** de cada alvo (detectadas ou informadas na planilha) e **campo de versão no relatório**: detecta e lista as versões com contagem, aceita texto livre ou só "Linux".
 - **Auditoria** com cadeia de hashes SHA-256 (detecta evento removido ou alterado).
 - **Perfis e permissões**: global, admin, operador e auditor, com bloqueios por ação.
 - **Guia animado** (21 passos) que pode ser ligado ou desligado.
@@ -74,12 +79,11 @@ A cláusula de atribuição é uma condição adicional à MIT original, então 
 
 Itens abaixo são **ideias possíveis e planejadas. Nada disto existe ainda no código**:
 
-- **Detecção de mudanças com dados reais**: a aba Alterações já existe no simulador, com eventos simulados; na versão com servidor virá do inventário e do Ansible.
-- **Detecção automática da distribuição e da versão** do Linux (via fatos do Ansible).
-- **Login com MFA** (TOTP ou provedor de identidade da empresa) na versão com servidor.
-- **Detecção de invasão e comportamento fora do normal**: por exemplo, máquina que muda de padrão depois do pacote, novos processos ou portas, falhas repetidas, alterações fora da janela de manutenção. Ficaria ligada à auditoria e ao radar.
-- **Outras distribuições**: como a aplicação é feita por script, dá para criar um script de plataforma para cada ambiente (Debian, RHEL e derivados etc.) mantendo o mesmo fluxo de anéis.
-- **Versão com servidor**: playbooks Ansible reais, auditoria em arquivo e eventos reais alimentando o radar.
+- **Detecção de mudanças com dados reais**: a aba Alterações já existe no simulador, com eventos simulados; na versão com servidor virá do inventário e dos eventos do Ansible.
+- **Versão com servidor e Ansible reais**, validada em ambiente de homologação: playbooks reais, auditoria em arquivo e eventos reais alimentando o radar.
+- **Outras distribuições**: Debian, família Red Hat (RHEL, AlmaLinux, Rocky), SUSE e uma opção de "outra distribuição". Windows e macOS ficam fora deste sistema.
+- **Detecção de comportamento anormal ou invasão**: por exemplo, máquina que muda de padrão depois do pacote, novos processos ou portas, falhas repetidas, alterações fora da janela de manutenção.
+- **Atualização da parte de segurança do sistema**: autenticação no servidor, endurecimento e revisão.
 - **Execução serial com controle**: pausa, retomada e janela de execução, mantendo sempre um dispositivo por vez.
 - **Mais idiomas** (por exemplo, espanhol).
 
@@ -102,7 +106,7 @@ Sealix takes the vulnerability CSV exported by your security tooling (for exampl
 
 **Ubuntu only**, but fixes are applied through scripts, so the same flow can be adapted to other distributions by swapping the platform script (see the [roadmap](#roadmap-1)).
 
-> This version (v0.2.10) is the **simulator**: a single `index.html` file. All data is fictional (CVE-2099-*, RFC 5737 documentation IPs, @example.com). The server version that runs real Ansible is a plan, not yet built.
+> This version (v0.3.0) is the **simulator**: a single `index.html` file. All data is fictional (CVE-2099-*, RFC 5737 documentation IPs, @example.com). The server version that runs real Ansible is a plan, not yet built.
 
 ### Features
 
@@ -114,6 +118,9 @@ Sealix takes the vulnerability CSV exported by your security tooling (for exampl
 - **Changes** page: machines offline, back online, with package mismatch or new (simulated events in the simulator).
 - **Excel-safe spreadsheets**: accent-free template, BOM CSV, `;` in Portuguese and `,` in English.
 - **Updates report** in the Linux team layout: orange cover, fixed packages, Ubuntu Pro/ESM, third-party pending items, validation and next steps (PDF through the browser).
+- **MFA (TOTP)** at login: QR code for Microsoft Authenticator, Google Authenticator and similar, optional per user; the Global Admin can require it for everyone and reset it. In the simulator the secret stays only in the browser.
+- **Defender onboarding**: applies (or removes) the onboarding package by ring, one target at a time. Sealix keeps only the file's name, size and SHA-256, never its content. Generic `.sh` templates to download.
+- **Linux distribution and version** of each target (detected or given in the spreadsheet) and a **version field in the report**: it detects and lists the versions with counts, and accepts free text or just "Linux".
 - Audit log with a SHA-256 hash chain (detects removed or altered events).
 - Profiles and permissions: global, admin, operator, auditor.
 - **Two languages (PT-BR and EN)**: Sealix detects the browser language (Portuguese opens in Portuguese, anything else opens in English) and has a PT/EN switch on the login, in the sidebar and in My profile. The choice is saved.
@@ -132,12 +139,11 @@ Any company may use, modify and redistribute Sealix, commercially included, unde
 
 These are **possible, planned ideas. None of this exists in the code yet**:
 
-- **Change detection with real data**: the Changes page already exists in the simulator, with simulated events; the server version will use inventory and Ansible.
-- **Automatic detection of the Linux distribution and version** (via Ansible facts).
-- **MFA login** (TOTP or the company's identity provider) in the server version.
-- **Intrusion and abnormal-behavior detection**: for example a host that changes behavior after a package, new processes or ports, repeated failures, changes outside the maintenance window.
-- **Other distributions**: because fixes run through scripts, a platform script per environment (Debian, RHEL-family, etc.) can reuse the same ring flow.
-- **Server version**: real Ansible playbooks, file-based audit log, real events feeding the radar.
+- **Change detection with real data**: the Changes page already exists in the simulator, with simulated events; the server version will use inventory and Ansible events.
+- **Server version with real Ansible**, validated in a staging environment: real playbooks, file-based audit log, real events feeding the radar.
+- **Other distributions**: Debian, Red Hat family (RHEL, AlmaLinux, Rocky), SUSE and an "other distribution" option. Windows and macOS are outside this system.
+- **Abnormal-behavior and intrusion detection**: for example a host that changes behavior after a package, new processes or ports, repeated failures, changes outside the maintenance window.
+- **Security update of the system itself**: server-side authentication, hardening and review.
 - **Controlled serial execution**: pause, resume and execution window, always one device at a time.
 - **More languages** (for example, Spanish).
 

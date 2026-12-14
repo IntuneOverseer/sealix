@@ -1,5 +1,21 @@
 # Changelog / Notas de versão
 
+## v0.3.0 — 2026-12-14
+
+**PT-BR**
+- **MFA no login (TOTP, RFC 6238)**: em Meu perfil, escaneie o QR Code no Microsoft Authenticator, Google Authenticator ou similar e confirme com o código de 6 dígitos. Opcional por usuário; o Admin Global pode **exigir MFA de todos** e **redefinir** o MFA de quem perdeu o aplicativo. 5 erros bloqueiam por 60 s e um código já usado não vale de novo. No simulador o segredo fica só no navegador (chave própria, fora do estado e dos backups) e o MFA protege o nome digitado no login.
+- Nova página **Onboard Defender**: onboard e offboard do Microsoft Defender nos anéis, um alvo por vez, com simulação antes de aplicar e confirmação extra no offboard. O arquivo de onboarding é segredo do tenant: o Sealix guarda **só nome, tamanho e SHA-256**; o conteúdo é descartado e nunca vai para o armazenamento, a auditoria, o backup ou o log. Modelos `.sh` genéricos para baixar (teste em laboratório antes de usar).
+- **Distribuição e versão do Linux**: card "Sistemas detectados" em Anéis e alvos, com todas as versões e contagem. A planilha de alvos aceita as colunas opcionais `distribuicao` e `versao`; sem elas, o simulador usa fatos simulados do Ansible. Alvos informados como outra distribuição são pulados (somente Ubuntu nesta versão).
+- **Relatório**: novo campo "Versão do Linux". Vazio = detecta e lista as versões com contagem (por exemplo, Ubuntu 24.04 LTS: 7.812; Ubuntu 22.04 LTS: 188); aceita texto livre ou só "Linux".
+- Roadmap atualizado: detecção de mudanças com dados reais, servidor e Ansible reais, outras distribuições, detecção de comportamento anormal ou invasão e atualização da parte de segurança do sistema.
+
+**English**
+- **MFA at login (TOTP, RFC 6238)**: in My profile, scan the QR code with Microsoft Authenticator, Google Authenticator or similar and confirm with the 6-digit code. Optional per user; the Global Admin can **require MFA for everyone** and **reset** MFA for someone who lost the app. 5 mistakes lock for 60 s and a code already used is not valid again. In the simulator the secret stays only in the browser (its own key, outside the state and backups) and MFA protects the name typed at login.
+- New **Defender onboarding** page: onboard and offboard Microsoft Defender by ring, one target at a time, with a simulation before applying and an extra confirmation for offboard. The onboarding file is a tenant secret: Sealix keeps **only the name, size and SHA-256**; the content is discarded and never reaches storage, the audit log, the backup or the log. Generic `.sh` templates to download (test in a lab first).
+- **Linux distribution and version**: "Systems detected" card on Rings and targets, with every version and its count. The targets spreadsheet accepts the optional columns `distribuicao` and `versao`; without them the simulator uses simulated Ansible facts. Targets given as another distribution are skipped (Ubuntu only in this version).
+- **Report**: new "Linux version" field. Empty = detect and list the versions with counts (for example, Ubuntu 24.04 LTS: 7,812; Ubuntu 22.04 LTS: 188); accepts free text or just "Linux".
+- Roadmap updated: change detection with real data, server with real Ansible, other distributions, abnormal-behavior or intrusion detection and security update of the system itself.
+
 ## v0.2.10 — 2026-12-10
 
 **PT-BR**
